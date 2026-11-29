@@ -58,7 +58,16 @@ replace_once(order_module+'mX=', order_module+product_module+'mX=')
 order_route = 'name:"OrderDetail",path:"order/:trade_no",component:()=>Zl((()=>Promise.resolve().then((()=>vX))),void 0),meta:{title:"订单详情",icon:"mdi:doc",order:1,isHidden:!0}}'
 product_route = '{name:"SupplementProduct",path:"supplement/:product_code",component:()=>Zl((()=>Promise.resolve().then((()=>SupplementProductModule126))),void 0),meta:{title:"补差价",isHidden:!0}}'
 replace_once(order_route+']},ss=', order_route+','+product_route+']},ss=')
-replace_once('UN.includes(o.path)?i():i({path:"/login"})', r'UN.includes(o.path)?i():i({path:"/login",query:/^\/(?:supplement\/[a-f0-9]{32}|order\/SUP[a-f0-9]{29})$/.test(o.path)?{redirect:o.path}:{}})')
+anonymous_guard = 'UN.includes(o.path)?i():i({path:"/login"})'
+supplement_guard = r'UN.includes(o.path)?i():i({path:"/login",query:/^\/(?:supplement\/[a-f0-9]{32}|order\/SUP[a-f0-9]{29})$/.test(o.path)?{redirect:o.path}:{}})'
+purchase_guard = supplement_guard.replace('(?:supplement', '(?:plan|supplement')
+replace_once(supplement_guard if supplement_guard in source else anonymous_guard, purchase_guard)
+
+# Keep the purchase destination when a visitor switches between signing in and signing up.
+replace_once('to:"/register",class:"text-gray-500"', 'to:{path:"/register",query:qN.currentRoute.value.query.redirect==="/plan"?{redirect:"/plan"}:{}},class:"text-gray-500"')
+replace_once('key:1,to:"/login",class:"text-gray-500"', 'key:1,to:{path:"/login",query:qN.currentRoute.value.query.redirect==="/plan"?{redirect:"/plan"}:{}},class:"text-gray-500"')
+replace_once('PN(l.auth_data),f.value="",n.push("/")', 'PN(l.auth_data),f.value="",n.push(qN.currentRoute.value.query.redirect==="/plan"?"/plan":"/")')
+
 
 # The common page layout renders an inline announcement, including on route changes.
 notice_component = 'window.Xboard126&&window.Xboard126.createNotice?(window.Xboard126.Notice||(window.Xboard126.Notice=window.Xboard126.createNotice({h:Lr,ref:Et,onMounted:Dn,onUnmounted:Wn,api:{get:e=>EN.get(e)},getPath:()=>qN.currentRoute.value.path,renderMarkdown:e=>new qV({html:!0,breaks:!0,linkify:!0}).render(e)}))):null'
