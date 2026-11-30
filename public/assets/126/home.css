@@ -94,17 +94,46 @@
 .hn-art { width: min(790px, 98%); margin-top: clamp(15px, 2.5vw, 30px); }
 .hn-art img { display: block; width: 100%; height: auto; }
 .hn-compatibility { border-block: 1px solid var(--line); background: #f7fbff; }
-.hn-compatibility .hn-container {
+.hn-device-bar, .hn-device-controls {
   display: flex;
   justify-content: center;
   align-items: center;
   flex-wrap: wrap;
-  gap: 6px 25px;
-  padding-block: 13px;
+  gap: 5px 12px;
+}
+.hn-device-bar { min-height: 50px; padding-block: 6px; color: var(--muted); font-size: 14px; }
+.hn-device-bar strong { color: var(--ink); font-size: 13px; }
+.hn-compatibility [hidden] { display: none; }
+.hn-device-controls button {
+  min-height: 36px;
+  padding: 3px 10px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #fff;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+}
+.hn-device-controls button:hover, .hn-device-controls button[aria-expanded=true] {
+  border-color: #c9ddfb;
+  background: #eaf3ff;
+  color: var(--blue);
+}
+.hn-device-guide {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  width: min(640px, 100%);
+  margin: 0 auto 13px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fff;
   color: var(--muted);
   font-size: 14px;
 }
-.hn-compatibility strong { color: var(--ink); font-size: 13px; }
 .hn-section { padding-block: clamp(35px, 5.4vw, 70px); scroll-margin-top: 12px; }
 .hn-section h2 { font-size: clamp(25px, 3.1vw, 36px); line-height: 1.25; letter-spacing: -.035em; font-weight: 780; }
 .hn-features { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 24px; }
@@ -147,10 +176,26 @@
   .hn-description { margin-top: 13px; }
   .hn-actions { margin-top: 19px; }
   .hn-art { width: 100%; }
-  .hn-compatibility .hn-container { gap: 6px 13px; font-size: 12px; }
+  .hn-device-bar, .hn-device-controls { gap: 3px 4px; }
+  .hn-device-bar { font-size: 12px; }
+  .hn-device-controls button { padding-inline: 6px; }
   .hn-features, .hn-guide { grid-template-columns: minmax(0, 1fr); }
   .hn-features { gap: 9px; margin-top: 16px; }
   .hn-features article { padding: 16px; }
   .hn-guide #questions { border-top: 1px solid var(--line); }
   .hn-cta { padding: 20px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hn-hero > :is(h1, p, .hn-actions, .hn-art) { animation: hn-appear 550ms ease-out both; }
+  .hn-hero > p { animation-delay: 55ms; }
+  .hn-hero > .hn-actions { animation-delay: 110ms; }
+  .hn-hero > .hn-art { animation-delay: 165ms; }
+  .hn-device-guide:not([hidden]) { animation: hn-appear 180ms ease-out both; }
+  .hn-page .hn-button, .hn-device-controls button { transition: background-color 180ms, border-color 180ms, color 180ms, box-shadow 180ms, transform 180ms; }
+  .hn-page .hn-button:hover { transform: translateY(-2px); box-shadow: 0 6px 14px #234cd528; }
+  .hn-page .hn-button:active { transform: translateY(0); }
+}
+@keyframes hn-appear {
+  from { opacity: .72; transform: translateY(9px); }
+  to { opacity: 1; transform: translateY(0); }
 }

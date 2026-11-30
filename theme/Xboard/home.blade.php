@@ -32,8 +32,20 @@
     </div>
     <div class="hn-compatibility">
       <div class="hn-container">
-        <strong>支持设备</strong>
-        <span>Windows</span><span>macOS</span><span>iOS</span><span>Android</span>
+        <div class="hn-device-bar">
+          <strong id="hn-device-label">支持设备</strong>
+          <span class="hn-device-list">Windows · macOS · iOS · Android</span>
+          <div class="hn-device-controls" role="group" aria-labelledby="hn-device-label" hidden>
+            <button type="button" aria-expanded="false" aria-controls="hn-device-guide" data-guide="在 Windows 客户端导入订阅链接，选择节点后连接。">Windows</button>
+            <button type="button" aria-expanded="false" aria-controls="hn-device-guide" data-guide="在 macOS 客户端导入订阅，按系统提示允许 VPN 配置。">macOS</button>
+            <button type="button" aria-expanded="false" aria-controls="hn-device-guide" data-guide="在 iPhone 或 iPad 安装兼容客户端，按教程导入订阅。">iOS</button>
+            <button type="button" aria-expanded="false" aria-controls="hn-device-guide" data-guide="在 Android 客户端导入订阅，按系统提示允许 VPN 连接。">Android</button>
+          </div>
+        </div>
+        <div class="hn-device-guide" id="hn-device-guide" hidden>
+          <p aria-live="polite"></p>
+          <a class="hn-secondary" href="/#/knowledge">查看使用文档 <span aria-hidden="true">↗</span></a>
+        </div>
       </div>
     </div>
 
@@ -92,3 +104,4 @@
     <a href="/#/plan">查看套餐 <span aria-hidden="true">→</span></a>
   </footer>
 </div>
+<script type="module" src="/assets/126/home.js?v={{ filemtime(public_path('assets/126/home.js')) }}"></script>
