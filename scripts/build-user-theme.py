@@ -52,10 +52,6 @@ replace_once('Lr(E,{title:e.$t("我的订阅"),class:"mt-1 rounded-md md:mt-5"}'
 if 'class:"dashboard-actions"' not in source:
     replace_once('Lr(E,{title:e.$t("捷径"),class:"mt-5 rounded-md","content-style":"padding: 0"}',
         'Lr(E,{title:e.$t("捷径"),class:"dashboard-shortcuts","content-style":"padding: 0"}')
-replace_once('zr("div",{key:2,class:"cursor-pointer pt-5 text-center",onClick:t[10]',
-    'zr("button",{key:2,type:"button",class:"dashboard-plan-empty",onClick:t[10]')
-replace_once('wq={class:"text-block mb-4 pt-5 text-xl font-semibold"}',
-    'wq={class:"dashboard-plan-name"}')
 
 # Keep field labels visible when users enter account details.
 auth_fields = [
@@ -88,12 +84,7 @@ for wrapper, label, name, attributes in auth_fields:
             keys = source.index('["value","placeholder"]', start + len(updated))
             source = source[:keys] + '["value","placeholder","input-props"]' + source[keys + len('["value","placeholder"]'):]
 
-# Surface the existing subscription importer at the point of use.
-traffic_summary = 'Ir("div",null,oe(e.$tc("已用 {used} / 总计 {total}"'
-replace_once(traffic_summary, traffic_summary.replace('null,','{class:"dashboard-traffic-summary"},',1))
-replace_once('Lr(N,{type:"line",percentage:w.value,processing:"",color:T.value}',
-    'Lr(N,{type:"line",percentage:w.value,color:T.value}')
-renew_button = '(null==(g=b.value)?void 0:g.expired_at)&&((null==(y=b.value)?void 0:y.expired_at)||0)<Date.now()/1e3?'
+# Keep the client importer and its dismissal control.
 dashboard_import_state = 'const u=Et(!1),d=Et(!1),p=Et(""),h=Et(["auto"])'
 import_handlers = ',openSubscription=()=>{u.value=!0},closeSubscription=()=>{u.value=!1}'
 if dashboard_import_state + import_handlers not in source:
@@ -101,9 +92,61 @@ if dashboard_import_state + import_handlers not in source:
 import_help = 'Dr(oe(e.$t("不会使用，查看使用教程")),1)])),_:1})'
 replace_once(import_help+'])])),_:1})])),_:1},8,["show"])',
     import_help+',Lr(_,{class:"dashboard-close-import w-full",onClick:closeSubscription},{default:()=>e.$t("关闭")})'+'])])),_:1})])),_:1},8,["show"])')
-import_button = 'b.value.subscribe_url?Lr(_,{type:"primary",class:"dashboard-import",onClick:openSubscription},{default:()=>e.$t("一键订阅")}):null,'
-if import_button + renew_button not in source:
-    replace_once(renew_button, import_button + renew_button)
+# Group subscription status, usage and the existing actions in a single card.
+subscription_start = 'Lr(E,{title:e.$t("我的订阅"),class:"dashboard-subscription"}'
+subscription_end = ',Lr(E,{title:e.$t("捷径"),class:"dashboard-shortcuts"'
+dashboard_overview = '''Lr(E,{title:e.$t("我的订阅"),class:"dashboard-subscription"},{
+  default:()=>{
+    const subscription=b.value;
+    if(!subscription) return Lr($,null,{default:()=>[
+      Lr(D,{height:"20px",width:"33%"}),
+      Lr(D,{height:"20px",width:"66%"}),
+      Lr(D,{height:"20px"})
+    ]});
+    if(!subscription.plan_id) return Lr("div",{class:"dashboard-empty-state"},[
+      Lr("p",null,e.$t("暂无订阅")),
+      Lr("button",{type:"button",class:"dashboard-plan-empty",onClick:()=>It(qN).push("/plan")},
+        e.$t("购买订阅"))
+    ]);
+    const {expired_at:expiry,next_reset_at:resetAt,plan,subscribe_url:subscribeUrl}=subscription;
+    const expires=Number(expiry)>0;
+    const secondsLeft=expires?Number(expiry)-Date.now()/1000:0;
+    const expired=expires&&secondsLeft<0;
+    const expiryText=expired?e.$t("已过期"):expires?e.$tc("于 {date} 到期，距离到期还有 {day} 天。",{
+      date:It(qf)(expiry),day:Math.floor(secondsLeft/86400)
+    }):expiry===null?e.$t("该订阅长期有效"):"";
+    const used=Number(subscription.u||0)+Number(subscription.d||0);
+    const total=Number(subscription.transfer_enable||0);
+    const gigabytes=bytes=>It(Kf)(bytes/1024/1024/1024)+" GB";
+    const usage=e.$tc("已用 {used} / 总计 {total}",{used:gigabytes(used),total:gigabytes(total)});
+    return Lr("div",{class:"dashboard-overview"},[
+      Lr("div",{class:"dashboard-overview-plan"},[
+        Lr("h2",{class:"dashboard-plan-name"},plan?.name||""),
+        expiryText?Lr("p",{class:["dashboard-expiry",expired&&"is-expired"]},expiryText):null,
+        Lr("div",{class:"dashboard-subscription-actions"},[
+          expired?Lr(_,{type:"primary",onClick:()=>It(qN).push("/plan/"+subscription.plan_id)},
+            {default:()=>e.$t("续费订阅")}):null,
+          subscribeUrl?Lr(_,{type:expired?"default":"primary",class:"dashboard-import",onClick:openSubscription},
+            {default:()=>e.$t("一键订阅")}):null
+        ])
+      ]),
+      Lr("div",{class:"dashboard-overview-traffic"},[
+        Lr("a",{class:"dashboard-traffic-link",href:"/#/traffic"},e.$t("流量明细")+" →"),
+        Lr("div",{class:"dashboard-traffic-summary"},usage),
+        Lr(N,{type:"line",percentage:Math.max(0,Math.min(w.value,100)),color:T.value}),
+        !expired&&resetAt?Lr("p",{class:"dashboard-reset-date"},e.$t("已用流量将在 {time} 重置",{
+          time:It(Vf)(resetAt,"YYYY-MM-DD HH:mm")
+        })):null,
+        !expired&&w.value>=70?Lr(_,{text:true,type:"primary",onClick:A},
+          {default:()=>e.$t("重置已用流量")}):null
+      ])
+    ]);
+  }
+})'''
+if dashboard_overview not in source:
+    start = source.index(subscription_start)
+    end = source.index(subscription_end, start)
+    source = source[:start] + dashboard_overview + source[end:]
 
 # Keep shortcuts keyboard-accessible, with the same routes as the surrounding portal.
 shortcut_start = 'Lr(E,{title:e.$t("捷径"),class:"dashboard-shortcuts","content-style":"padding: 0"}'

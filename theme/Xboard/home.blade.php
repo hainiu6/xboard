@@ -20,12 +20,13 @@
     <div class="hn-masthead">
       <section class="hn-hero hn-container" aria-labelledby="hero-title">
         <div class="hn-hero-copy">
-          <h1 id="hero-title">家宽 VPN<em>为 AI 工作优化</em></h1>
-          <p class="hn-description">通过高纯净度双 ISP 原生 IP，连接常用的 AI 对话、编程与协作工具。</p>
+          <h1 id="hero-title">为 AI 工作优化的<em>家宽 VPN</em></h1>
+          <p class="hn-description">通过双 ISP 原生 IP 接入高纯净度家宽线路，连接常用的 AI 对话、编程和协作工具。</p>
           <div class="hn-actions">
             <a class="hn-button" href="/#/register?redirect=/plan">立即注册 <span aria-hidden="true">→</span></a>
-            <a class="hn-button hn-outline" href="/#/login">登录</a>
+            <a class="hn-button hn-outline" href="/#/plan">查看套餐</a>
           </div>
+          <p class="hn-existing-account">已有账号？ <a class="hn-secondary" href="/#/login">登录</a></p>
         </div>
         <div class="hn-atlas">
           <section class="hn-network" aria-labelledby="hn-network-title">
@@ -43,18 +44,18 @@
               <span class="hn-map-origin" hidden>设备端</span>
             </div>
           </section>
-          <section id="advantages" class="hn-protocols" aria-labelledby="advantages-title">
-            <h2 id="advantages-title">线路特点</h2>
-            <dl>
-              <div><dt>网络接入</dt><dd>住宅宽带</dd></div>
-              <div><dt>IP 类型</dt><dd>双 ISP 原生 IP</dd></div>
-              <div><dt>IP 环境</dt><dd>高纯净度</dd></div>
-            </dl>
-            <a class="hn-secondary" href="/#/plan">查看套餐 <span aria-hidden="true">→</span></a>
-          </section>
         </div>
       </section>
     </div>
+
+    <section id="advantages" class="hn-benefits hn-container" aria-labelledby="advantages-title">
+      <h2 id="advantages-title" class="hn-visually-hidden">线路优势</h2>
+      <dl>
+        <div><dt>住宅宽带</dt><dd>按套餐选择家宽线路与地区。</dd></div>
+        <div><dt>双 ISP 原生 IP</dt><dd>高纯净度，适合对 IP 环境有要求的服务。</dd></div>
+        <div><dt>多设备接入</dt><dd>支持 Windows、macOS、iOS 和 Android。</dd></div>
+      </dl>
+    </section>
 
     <div class="hn-setup">
       <section id="getting-started" class="hn-section hn-container hn-guide" aria-labelledby="start-title">
@@ -95,10 +96,10 @@
       </section>
 
       <section class="hn-section hn-cta" aria-labelledby="cta-title">
-        <h2 id="cta-title">注册后即可查看线路与价格</h2>
+        <h2 id="cta-title">查看适合你的套餐</h2>
         <div class="hn-actions">
           <a class="hn-button" href="/#/register?redirect=/plan">立即注册 <span aria-hidden="true">→</span></a>
-          <a class="hn-button hn-outline" href="/#/login">登录</a>
+          <a class="hn-button hn-outline" href="/#/plan">查看套餐</a>
         </div>
       </section>
     </div>
