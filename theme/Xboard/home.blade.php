@@ -20,36 +20,42 @@
     <div class="hn-masthead">
       <section class="hn-hero hn-container" aria-labelledby="hero-title">
         <div class="hn-hero-copy">
-          <h1 id="hero-title">家宽 VPN<br><em>为 AI 工作优化</em></h1>
-          <p class="hn-description">高纯净度双 ISP 原生 IP，适合 AI 对话、编程和长任务。</p>
+          <h1 id="hero-title">面向 AI 的<em>家宽 VPN</em></h1>
+          <p class="hn-description">选用高纯净度双 ISP 原生 IP，连接你常用的 AI 对话、编程与协作工具。</p>
           <div class="hn-actions">
             <a class="hn-button" href="/#/register?redirect=/plan">立即注册 <span aria-hidden="true">→</span></a>
             <a class="hn-button hn-outline" href="/#/login">登录</a>
           </div>
         </div>
-        <div class="hn-art">
-          <img src="/assets/126/residential-network.webp" width="1280" height="960" alt="" fetchpriority="high">
+        <div class="hn-atlas">
+          <section class="hn-network" aria-labelledby="hn-network-title">
+            <div class="hn-network-head">
+              <h2 id="hn-network-title">VPN 线路示意</h2>
+              <div class="hn-regions" role="group" aria-label="切换示意地区" hidden>
+                <button type="button" data-region="us" aria-pressed="false">美国</button>
+                <button type="button" data-region="jp" aria-pressed="true">日本</button>
+                <button type="button" data-region="tw" aria-pressed="false">台湾</button>
+              </div>
+            </div>
+            <div class="hn-map" aria-hidden="true">
+              <img src="/assets/126/vpn-region-map.png" width="1440" height="560" alt="">
+              <canvas width="1440" height="560"></canvas>
+              <span class="hn-map-origin" hidden>设备端</span>
+            </div>
+          </section>
+          <section id="advantages" class="hn-protocols" aria-labelledby="advantages-title">
+            <h2 id="advantages-title">线路特点</h2>
+            <dl>
+              <div><dt>网络接入</dt><dd>住宅宽带</dd></div>
+              <div><dt>IP 类型</dt><dd>双 ISP 原生 IP</dd></div>
+              <div><dt>IP 环境</dt><dd>高纯净度</dd></div>
+              <div><dt>场景优化</dt><dd>AI 对话与编程</dd></div>
+            </dl>
+            <a class="hn-secondary" href="/#/plan">查看套餐与线路 <span aria-hidden="true">→</span></a>
+          </section>
         </div>
       </section>
     </div>
-
-    <section id="advantages" class="hn-section hn-container" aria-labelledby="advantages-title">
-      <h2 id="advantages-title">线路优势</h2>
-      <div class="hn-features">
-        <article>
-          <h3>家宽线路</h3>
-          <p>通过住宅网络接入。可按套餐选择美国、日本、台湾等地区的线路。</p>
-        </article>
-        <article>
-          <h3>双 ISP 原生 IP</h3>
-          <p>IP 归属地与线路所在地一致，适合对 IP 纯净度有要求的服务。</p>
-        </article>
-        <article>
-          <h3>AI 连接优化</h3>
-          <p>针对 AI 对话、编程助手和长任务等场景优化线路。</p>
-        </article>
-      </div>
-    </section>
 
     <div class="hn-setup">
       <section id="getting-started" class="hn-section hn-container hn-guide" aria-labelledby="start-title">

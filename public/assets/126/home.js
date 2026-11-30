@@ -25,3 +25,52 @@ devices.addEventListener('keydown', event => {
 
 devices.querySelector('.hn-device-list').hidden = true;
 controls.hidden = false;
+
+// Use the same geographic projection as the Natural Earth land map.
+const mapCanvas = document.querySelector('.hn-map canvas');
+const regionPicker = document.querySelector('.hn-regions');
+const regions = { us: [-122, 38], jp: [140, 36], tw: [121, 24] };
+const mapContext = mapCanvas.getContext('2d');
+
+function drawRoutes(selected) {
+  const { width, height } = mapCanvas;
+  const origin = [width * .48, height * .89];
+  mapContext.clearRect(0, 0, width, height);
+  for (const [region, [longitude, latitude]] of Object.entries(regions)) {
+    const x = (longitude + 180) * width / 360;
+    const y = (83 - latitude) * height / 140;
+    const active = region === selected;
+    mapContext.strokeStyle = active ? '#1561cb' : '#83b3bd';
+    mapContext.lineWidth = active ? 6 : 3;
+    mapContext.setLineDash(active ? [] : [6, 8]);
+    mapContext.beginPath();
+    mapContext.moveTo(...origin);
+    mapContext.quadraticCurveTo((origin[0] + x) / 2, y - height * .27, x, y);
+    mapContext.stroke();
+    mapContext.beginPath();
+    mapContext.arc(x, y, active ? 16 : 8, 0, Math.PI * 2);
+    mapContext.fillStyle = active ? '#1561cb' : '#568392';
+    mapContext.fill();
+    if (active) {
+      mapContext.beginPath();
+      mapContext.arc(x, y, 6, 0, Math.PI * 2);
+      mapContext.fillStyle = '#fff';
+      mapContext.fill();
+    }
+  }
+
+}
+
+if (mapContext) {
+  document.querySelector('.hn-map-origin').hidden = false;
+  drawRoutes('jp');
+  regionPicker.hidden = false;
+  regionPicker.addEventListener('click', event => {
+    const choice = event.target.closest('button[data-region]');
+    if (!choice) return;
+    for (const button of regionPicker.querySelectorAll('button')) {
+      button.setAttribute('aria-pressed', String(button === choice));
+    }
+    drawRoutes(choice.dataset.region);
+  });
+}
