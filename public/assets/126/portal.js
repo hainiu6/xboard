@@ -34,7 +34,7 @@ async function syncSurface() {
         import(`/assets/126/orders.js?v=${window.settings.orders_version}&release=${version}`),
         import(`/assets/126/notices.js?release=${version}`),
       ]);
-      window.Xboard126 = { createPlansPage: catalog.createPlansPage, createOrdersPage: orders.createOrdersPage, createSupplementPage: orders.createSupplementPage, createNotice: notices.createNotice };
+      window.Xboard126 = { createPlansPage: catalog.createPlansPage, createOrdersPage: orders.createOrdersPage, createOrderCheckout: orders.createOrderCheckout, createNotice: notices.createNotice };
     } catch (error) {
       console.warn('The plan catalog enhancement is unavailable; using the original page.', error);
     }

@@ -9,7 +9,7 @@ import hashlib
 root = Path(__file__).resolve().parents[1]
 bundle = root / 'theme/Xboard/assets/umi.js'
 source = bundle.read_text()
-bridge = '''/*126_PLAN_CATALOG*/(window.Xboard126&&typeof window.Xboard126.createPlansPage==="function"?window.Xboard126.createPlansPage({h:Lr,ref:Et,onMounted:Dn,onUnmounted:Wn,Layout:Zj,QRCode:h$,Modal:RI,api:{get:e=>EN.get(e),post:(e,t)=>EN.post(e,t)},getConfig:()=>_N().appConfig,getUser:()=>BN().userInfo,refreshUser:()=>BN().getUserInfo(),confirm:e=>Promise.resolve(window.confirm(e)),openPayment:e=>window.location.assign(e),navigate:e=>qN.push(e),getRequestedOrder:()=>qN.currentRoute.value.query.trade_no,onRequestedOrderChange:callback=>qN.afterEach((to,from,failure)=>{if(!failure&&to.path==="/plan"&&from.path==="/plan"&&to.query.trade_no!==from.query.trade_no)callback(to.query.trade_no)})}):OX)/*126_END*/'''
+bridge = '''/*126_PLAN_CATALOG*/(window.Xboard126&&typeof window.Xboard126.createPlansPage==="function"?window.Xboard126.createPlansPage({h:Lr,ref:Et,onMounted:Dn,onUnmounted:Wn,Layout:Zj,QRCode:h$,Modal:RI,api:{get:e=>EN.get(e),post:(e,t)=>EN.post(e,t)},getConfig:()=>_N().appConfig,getUser:()=>BN().userInfo,refreshUser:()=>BN().getUserInfo(),confirm:e=>Promise.resolve(window.confirm(e)),openPayment:e=>window.location.assign(e),navigate:e=>qN.push(e)}):OX)/*126_END*/'''
 if '/*126_PLAN_CATALOG*/' in source:
     source, count = re.subn(r'/\*126_PLAN_CATALOG\*/.*?/\*126_END\*/', lambda _: bridge, source)
 else:
@@ -48,20 +48,43 @@ if '/*126_ORDERS*/' in source:
 else:
     replace_once('VK=Object.freeze(Object.defineProperty({__proto__:null,default:UK},Symbol.toStringTag,{value:"Module"}))', 'VK=Object.freeze(Object.defineProperty({__proto__:null,default:'+orders_bridge+'},Symbol.toStringTag,{value:"Module"}))')
 
-# Use distinct Vue components so moving from the product to its order mounts a fresh checkout.
-supplement_setup = 'window.Xboard126.createSupplementPage({h:Lr,ref:Et,onMounted:Dn,onUnmounted:Wn,Layout:Zj,QRCode:h$,api:{get:e=>EN.get(e),post:(e,t)=>EN.post(e,t)},getConfig:()=>_N().appConfig,navigate:e=>qN.push(e),'
+# Give each order its own checkout instance, including navigation between order IDs.
+old_checkout = 'window.Xboard126.createSupplementPage({h:Lr,ref:Et,onMounted:Dn,onUnmounted:Wn,Layout:Zj,QRCode:h$,api:{get:e=>EN.get(e),post:(e,t)=>EN.post(e,t)},getConfig:()=>_N().appConfig,navigate:e=>qN.push(e),'
+checkout = old_checkout.replace('createSupplementPage', 'createOrderCheckout').replace(
+    'navigate:e=>qN.push(e),', 'navigate:e=>qN.push(e),confirm:e=>Promise.resolve(window.confirm(e)),openPayment:e=>window.location.assign(e),refreshUser:()=>BN().getUserInfo(),'
+)
 order_setup = 'fX=zn({__name:"detail",setup(e){const t=_N(),n=BN(),o=Yl(),r=e=>jf.global.t(e);'
-replace_once(order_setup+'function i(e){', order_setup+'if(/^SUP[a-f0-9]{29}$/.test(o.params.trade_no))return '+supplement_setup+'tradeNo:o.params.trade_no});function i(e){')
+old_order = order_setup+'if(/^SUP[a-f0-9]{29}$/.test(o.params.trade_no))return '+old_checkout+'tradeNo:o.params.trade_no});function i(e){'
+replace_once(old_order if old_order in source else order_setup+'function i(e){',
+    order_setup+'if(window.Xboard126?.createOrderCheckout){const checkout=zn({setup:()=>'+checkout+'tradeNo:o.params.trade_no})});return ()=>Lr(checkout,{key:o.params.trade_no})}function i(e){')
 order_module = 'vX=Object.freeze(Object.defineProperty({__proto__:null,default:fX},Symbol.toStringTag,{value:"Module"})),'
-product_module = 'SupplementProductModule126=Object.freeze(Object.defineProperty({__proto__:null,default:zn({name:"SupplementProduct126",setup(){return '+supplement_setup+'productCode:Yl().params.product_code})}})},Symbol.toStringTag,{value:"Module"})),'
-replace_once(order_module+'mX=', order_module+product_module+'mX=')
+product_module = 'SupplementProductModule126=Object.freeze(Object.defineProperty({__proto__:null,default:zn({name:"SupplementProduct126",setup(){return '+checkout+'productCode:Yl().params.product_code})}})},Symbol.toStringTag,{value:"Module"})),'
+old_product_module = product_module.replace(checkout, old_checkout)
+if product_module not in source:
+    if old_product_module in source:
+        replace_once(old_product_module, product_module)
+    else:
+        replace_once(order_module+'mX=', order_module+product_module+'mX=')
 order_route = 'name:"OrderDetail",path:"order/:trade_no",component:()=>Zl((()=>Promise.resolve().then((()=>vX))),void 0),meta:{title:"订单详情",icon:"mdi:doc",order:1,isHidden:!0}}'
 product_route = '{name:"SupplementProduct",path:"supplement/:product_code",component:()=>Zl((()=>Promise.resolve().then((()=>SupplementProductModule126))),void 0),meta:{title:"补差价",isHidden:!0}}'
 replace_once(order_route+']},ss=', order_route+','+product_route+']},ss=')
 anonymous_guard = 'UN.includes(o.path)?i():i({path:"/login"})'
 supplement_guard = r'UN.includes(o.path)?i():i({path:"/login",query:/^\/(?:supplement\/[a-f0-9]{32}|order\/SUP[a-f0-9]{29})$/.test(o.path)?{redirect:o.path}:{}})'
 purchase_guard = supplement_guard.replace('(?:supplement', '(?:plan|supplement')
-replace_once(supplement_guard if supplement_guard in source else anonymous_guard, purchase_guard)
+detail_guard = purchase_guard.replace(r'order\/SUP[a-f0-9]{29}', r'order\/[a-zA-Z0-9_-]{1,36}')
+previous_guard = next((guard for guard in [purchase_guard, supplement_guard, anonymous_guard] if guard in source), anonymous_guard)
+replace_once(previous_guard, detail_guard)
+guard_start = 'e.beforeEach(((o,r,i)=>v(this,null,(function*(){var r,a;dd().value?'
+legacy_checkout = 'if(o.path==="/plan"&&typeof o.query.trade_no==="string"&&/^[a-zA-Z0-9_-]{1,36}$/.test(o.query.trade_no))return i({path:"/order/"+o.query.trade_no,replace:!0});'
+replace_once(guard_start, guard_start.replace('dd().value?', legacy_checkout+'dd().value?'))
+
+# The dashboard keeps the ticket and traffic alerts, with payment actions in order history.
+dashboard_payment_alert = 'R.value[0]&&R.value[0]>0?(_r(),Rr(I,{key:1,type:"error","show-icon":!1,bordered:!0,closable:"",class:"mb-1"},{default:hn((()=>[Dr(oe(e.$t("还有没支付的订单"))+" ",1),Lr(_,{text:"",strong:"",onClick:t[6]||(t[6]=e=>It(qN).push("/order"))},{default:hn((()=>[Dr(oe(e.$t("立即支付")),1)])),_:1})])),_:1})):$r("",!0),'
+replace_once(dashboard_payment_alert, '/*126_ORDER_ALERT_REMOVED*/')
+replace_once('R.value[1]&&R.value[1]>0||R.value[0]&&R.value[0]>0?(_r(),zr("div",mq,',
+    'R.value[1]>0||w.value>=70?(_r(),zr("div",mq,')
+reset_order_gate = 'const o=null==(e=yield MN())?void 0:e.data,r=null==o?void 0:o.find((e=>e.status===ZV.PENDING));if(r){if(!(yield window.$dialog.confirm({title:t("注意"),type:"info",content:t("你还有未完成的订单，购买前需要先进行取消，确定取消先前的订单吗？"),positiveText:t("确认取消"),negativeText:t("返回我的订单"),showIcon:!1})))return void qN.push("order");{const e=r.trade_no;if(!(yield FN(e)))return}}'
+replace_once(reset_order_gate, '/*126_RESET_TRAFFIC_ORDER*/')
 
 # Keep the purchase destination when a visitor switches between signing in and signing up.
 replace_once('to:"/register",class:"text-gray-500"', 'to:{path:"/register",query:qN.currentRoute.value.query.redirect==="/plan"?{redirect:"/plan"}:{}},class:"text-gray-500"')

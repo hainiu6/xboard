@@ -1,4 +1,4 @@
-import { money, periods } from './plan-catalog.js';
+import { money, paymentFee, paymentTarget, periods } from './plan-catalog.js';
 
 export function orderStatus(value) {
   return ({ 0: ['待支付', 'pending'], 1: ['开通中', 'processing'], 2: ['已取消', 'cancelled'], 3: ['已完成', 'paid'], 4: ['已折抵', 'converted'] })[Number(value)] || ['未知状态', 'unknown'];
@@ -54,7 +54,7 @@ export function createOrdersPage({ h, ref, onMounted, Layout, api, getConfig, na
           h('div', { class: 'orders-state' }, [h('span', { class: ['order-status', `is-${state}`] }, label)]),
           h('time', { class: 'orders-date', 'data-label': '创建时间' }, orderDate(order.created_at)),
           h('div', { class: 'orders-actions' }, [
-            Number(order.status) === 0 ? h('button', { type: 'button', class: 'orders-pay', disabled: Boolean(busy.value), onClick: () => navigate(Number(order.type) === 5 ? `/order/${encodeURIComponent(order.trade_no)}` : `/plan?trade_no=${encodeURIComponent(order.trade_no)}`) }, '继续付款') : h('button', { type: 'button', class: 'orders-detail', onClick: () => navigate(`/order/${encodeURIComponent(order.trade_no)}`) }, '查看详情'),
+            Number(order.status) === 0 ? h('button', { type: 'button', class: 'orders-pay', disabled: Boolean(busy.value), onClick: () => navigate(`/order/${encodeURIComponent(order.trade_no)}`) }, '继续付款') : h('button', { type: 'button', class: 'orders-detail', onClick: () => navigate(`/order/${encodeURIComponent(order.trade_no)}`) }, '查看详情'),
             Number(order.status) === 0 && !(Number(order.type) === 5 && order.payment_id) ? h('button', { type: 'button', class: 'orders-cancel', disabled: Boolean(busy.value), onClick: () => cancel(order) }, busy.value === order.trade_no ? '取消中…' : '取消订单') : null,
           ]),
         ]);
@@ -77,14 +77,21 @@ export function createOrdersPage({ h, ref, onMounted, Layout, api, getConfig, na
   };
 }
 
-export function createSupplementPage({ h, ref, onMounted, onUnmounted, Layout, QRCode, api, getConfig, navigate, productCode, tradeNo }) {
+export function createOrderCheckout({ h, ref, onMounted, onUnmounted, Layout, QRCode, api, getConfig, navigate, confirm, openPayment, refreshUser, productCode, tradeNo }) {
   const record = ref(null), methods = ref([]), choice = ref(null), error = ref('');
   const busy = ref(false), loading = ref(false), qr = ref('');
   const productPath = '/user/order/supplement/' + encodeURIComponent(productCode || '');
   const orderPath = '/user/order/detail?trade_no=' + encodeURIComponent(tradeNo || '');
   const price = cents => (getConfig().currency_symbol || '¥') + money(cents, 2);
-  let poll;
-  let disposed = false;
+  const supplement = () => Number(record.value?.type) === 5;
+  const status = () => Number(record.value?.status);
+  const amount = () => Number(record.value.total_amount);
+  const selected = () => methods.value.find(method => Number(method.id) === Number(choice.value));
+  const fee = () => {
+    if (supplement() && record.value.payment_id) return Number(record.value.handling_amount || 0);
+    return paymentFee(amount(), selected());
+  };
+  let poll, checking = false, disposed = false;
 
   async function load() {
     if (disposed || busy.value || loading.value) return;
@@ -92,34 +99,51 @@ export function createSupplementPage({ h, ref, onMounted, onUnmounted, Layout, Q
     error.value = '';
     try {
       const { data } = await api.get(productCode ? productPath : orderPath);
-      if (!data || (!productCode && Number(data.type) !== 5)) throw new Error('找不到这笔补差价订单');
-      record.value = data;
-      if (tradeNo && Number(data.status) === 0) {
-        const response = await api.get('/user/order/getPaymentMethod?supplement=1');
-        methods.value = response.data.filter(method => !data.payment_id || Number(method.id) === Number(data.payment_id));
-        choice.value = methods.value.find(method => Number(method.id) === Number(choice.value))?.id ?? methods.value[0]?.id ?? null;
-      } else {
-        qr.value = '';
-        clearInterval(poll);
+      if (!data || (tradeNo && data.trade_no !== tradeNo)) throw new Error('无法读取这笔订单。');
+      if (tradeNo && (data.total_amount == null || !Number.isSafeInteger(Number(data.total_amount)) || Number(data.total_amount) < 0)) {
+        throw new Error('暂时无法核对订单金额。');
       }
-    } catch (failure) { error.value = failure.message || '暂时无法读取补差价信息'; }
+      record.value = data;
+      if (tradeNo && status() === 0 && amount() > 0) {
+        methods.value = [];
+        const response = await api.get('/user/order/getPaymentMethod' + (supplement() ? '?supplement=1' : ''));
+        if (!Array.isArray(response.data)) throw new Error('暂时无法读取支付方式。');
+        methods.value = response.data.filter(method => !supplement() || !data.payment_id || Number(method.id) === Number(data.payment_id));
+        choice.value = [choice.value, data.payment_id].find(id => methods.value.some(method => Number(method.id) === Number(id))) ?? methods.value[0]?.id ?? null;
+      }
+      if (tradeNo && status() !== 0) qr.value = '';
+      if (tradeNo && (status() === 1 || qr.value || (status() === 0 && data.payment_id))) startPolling();
+      else clearInterval(poll);
+    } catch (failure) { error.value = failure.message || '暂时无法读取订单。'; }
     finally { loading.value = false; }
   }
 
   onMounted(load);
   onUnmounted(() => { disposed = true; clearInterval(poll); });
 
-  const selected = () => methods.value.find(method => Number(method.id) === Number(choice.value));
-  const fee = () => {
-    if (record.value.payment_id) return Number(record.value.handling_amount || 0);
-    const method = selected();
-    return Math.round(Number(record.value.total_amount) * Number(method?.handling_fee_percent || 0) / 100 + Number(method?.handling_fee_fixed || 0));
-  };
+  function startPolling() {
+    clearInterval(poll);
+    if (!disposed) poll = setInterval(checkPayment, 3000);
+  }
+
+  async function checkPayment() {
+    if (checking || busy.value || disposed) return;
+    checking = true;
+    try {
+      const { data } = await api.get('/user/order/check?trade_no=' + encodeURIComponent(tradeNo));
+      if (disposed || data == null || Number(data) === status()) return;
+      await load();
+      if ([1, 3, 4].includes(status()) && refreshUser) Promise.resolve(refreshUser()).catch(() => {});
+    } catch (failure) {
+      error.value = failure.message || '暂时无法读取付款结果。';
+    } finally { checking = false; }
+  }
 
   async function submit() {
-    if (busy.value || loading.value) return;
+    if (busy.value || loading.value || !record.value) return;
     busy.value = true;
     error.value = '';
+    let refresh = false;
     try {
       if (productCode) {
         const order = record.value.trade_no || (await api.post(productPath, {})).data;
@@ -127,47 +151,76 @@ export function createSupplementPage({ h, ref, onMounted, onUnmounted, Layout, Q
         await navigate('/order/' + order);
         return;
       }
-      if (!selected()) return;
-      const payment = await api.post('/user/order/checkout', { trade_no: tradeNo, method: choice.value });
+      if (status() !== 0 || (amount() > 0 && !selected())) return;
+      const payment = await api.post('/user/order/checkout', { trade_no: tradeNo, method: selected()?.id });
       if (disposed) return;
-      if (payment.type === 0 && typeof payment.data === 'string' && payment.data) {
+      if (payment.data === true) {
+        refresh = true;
+      } else if (Number(payment.type) === 0 && typeof payment.data === 'string' && payment.data) {
         qr.value = payment.data;
-        clearInterval(poll);
-        if (!disposed) poll = setInterval(async () => {
-          try {
-            const response = await api.get('/user/order/check?trade_no=' + encodeURIComponent(tradeNo));
-            if (Number(response.data) !== 0) await load();
-          } catch {}
-        }, 3000);
-      } else if (payment.type === 1 && typeof payment.data === 'string') {
-        const destination = new URL(payment.data, location.origin);
-        if (!['https:', 'http:'].includes(destination.protocol)) throw new Error('支付链接格式有误');
-        location.assign(destination.href);
+        startPolling();
+      } else if (Number(payment.type) === 1) {
+        const destination = paymentTarget(payment.data, location.origin);
+        if (!destination) throw new Error('支付链接格式有误。');
+        openPayment(destination);
       } else {
-        throw new Error('未获取到付款信息，请重试');
+        throw new Error('未获取到付款信息，请重试。');
       }
-    } catch (failure) { error.value = failure.message || '暂时无法发起付款'; }
+    } catch (failure) { error.value = failure.message || '暂时无法发起付款。'; }
+    finally { busy.value = false; }
+    if (refresh) {
+      await load();
+      if (refreshUser) Promise.resolve(refreshUser()).catch(() => {});
+    }
+  }
+
+  async function cancel() {
+    if (busy.value || status() !== 0 || !await confirm('如果已经付款，请等待支付结果。确定取消这笔订单吗？')) return;
+    if (busy.value || disposed || status() !== 0) return;
+    busy.value = true;
+    error.value = '';
+    try {
+      const { data } = await api.post('/user/order/cancel', { trade_no: tradeNo });
+      if (data !== true) throw new Error('未能取消订单。');
+      record.value = { ...record.value, status: 2 };
+      qr.value = '';
+      clearInterval(poll);
+    } catch (failure) { error.value = failure.message || '暂时无法取消订单。'; }
     finally { busy.value = false; }
   }
 
-  return () => h(Layout, {}, { default: () => h('section', { class: 'supplement-checkout', 'aria-labelledby': 'supplement-heading' }, [
-    h('p', { class: 'supplement-label' }, '补差价 · 单次付款'),
-    h('h1', { id: 'supplement-heading' }, record.value?.supplement_title || record.value?.title || '补差价'),
+  return () => h(Layout, {}, { default: () => h('section', { class: 'order-checkout', 'aria-labelledby': 'order-checkout-heading' }, [
+    h('p', { class: 'order-checkout-label' }, productCode || supplement() ? '补差价 · 单次付款' : '订阅订单'),
+    h('h1', { id: 'order-checkout-heading' }, record.value?.plan?.name || record.value?.supplement_title || record.value?.title || (productCode ? '补差价' : '订单详情')),
     loading.value ? h('p', { role: 'status' }, '正在加载…') : null,
-    error.value ? h('p', { class: 'supplement-error', role: 'alert' }, error.value) : null,
+    error.value ? h('p', { class: 'order-checkout-error', role: 'alert' }, error.value) : null,
     record.value && !loading.value ? [
-      tradeNo ? h('p', { class: 'supplement-trade' }, '订单号 ' + tradeNo) : null,
-      h('strong', { class: 'supplement-price' }, price(record.value.amount ?? record.value.total_amount)),
-      productCode ? h('button', { class: 'supplement-pay', disabled: busy.value, onClick: submit }, busy.value ? '正在处理…' : Number(record.value.status) === 3 ? '查看已支付订单' : record.value.trade_no ? '继续付款' : '下单付款') : null,
-      tradeNo && Number(record.value.status) === 3 ? h('p', { class: 'supplement-success', role: 'status' }, '付款成功') : null,
-      tradeNo && Number(record.value.status) === 2 ? h('p', { role: 'status' }, '订单已取消，请重新打开套餐链接下单。') : null,
-      tradeNo && Number(record.value.status) === 0 ? [
-        methods.value.length ? h('label', {}, ['支付方式', h('select', { value: choice.value, disabled: busy.value || Boolean(record.value.payment_id) || Boolean(qr.value), onChange: event => { choice.value = Number(event.target.value); } }, methods.value.map(method => h('option', { value: method.id }, method.name)))]) : h('p', {}, '暂无可用的补差价支付方式，请联系管理员。'),
-        fee() > 0 ? h('p', {}, '含手续费 ' + price(fee()) + '，应付 ' + price(Number(record.value.total_amount) + fee())) : null,
-        qr.value ? h('div', { class: 'supplement-qr' }, [h(QRCode, { value: qr.value, size: 220 }), h('p', {}, '请扫码付款，页面将更新支付结果。')]) :
-          h('button', { class: 'supplement-pay', disabled: busy.value || !selected(), onClick: submit }, busy.value ? '正在前往收银台…' : '立即付款'),
+      tradeNo ? h('p', { class: 'order-checkout-trade' }, '订单号 ' + tradeNo) : null,
+      tradeNo ? h('p', { class: 'order-checkout-trade' }, orderPeriod(record.value.period) + ' · ' + orderStatus(status())[0]) : null,
+      tradeNo ? [['优惠抵扣', record.value.discount_amount], ['余额抵扣', record.value.balance_amount], ['旧订阅折抵', record.value.surplus_amount]]
+        .filter(([, value]) => Number(value) > 0).map(([label, value]) => h('p', { class: 'order-checkout-trade' }, label + ' −' + price(value))) : null,
+      h('strong', { class: 'order-checkout-price' }, price(record.value.amount ?? record.value.total_amount)),
+      productCode ? h('button', { class: 'order-checkout-pay', disabled: busy.value, onClick: submit }, busy.value ? '正在处理…' : status() === 3 ? '查看已支付订单' : record.value.trade_no ? '继续付款' : '下单付款') : null,
+      tradeNo && status() === 3 ? h('p', { class: 'order-checkout-success', role: 'status' }, '付款成功') : null,
+      tradeNo && status() === 1 ? h('p', { role: 'status' }, '付款已收到，正在开通订阅。') : null,
+      tradeNo && status() === 2 ? h('p', { role: 'status' }, '这笔订单已取消。') : null,
+      tradeNo && status() === 0 ? [
+        amount() > 0 ? (methods.value.length ? h('label', {}, [
+          '支付方式',
+          h('select', { value: choice.value, disabled: busy.value || (supplement() && Boolean(record.value.payment_id)) || Boolean(qr.value), onChange: event => { choice.value = Number(event.target.value); } },
+            methods.value.map(method => h('option', { value: method.id }, method.name))),
+        ]) : h('p', {}, '暂无可用的支付方式。')) : null,
+        fee() > 0 ? h('p', {}, '含手续费 ' + price(fee()) + '，应付 ' + price(amount() + fee())) : null,
+        qr.value ? h('div', { class: 'order-checkout-qr' }, [
+          h(QRCode, { value: qr.value, size: 220 }), h('p', {}, '请扫码付款，页面将更新支付结果。'),
+          h('button', { type: 'button', class: 'order-checkout-refresh', onClick: () => { qr.value = ''; clearInterval(poll); } }, '关闭二维码'),
+        ]) : h('button', { class: 'order-checkout-pay', disabled: busy.value || (amount() > 0 && !selected()), onClick: submit }, busy.value ? '正在前往收银台…' : '立即付款'),
       ] : null,
     ] : null,
-    tradeNo || error.value ? h('button', { class: 'supplement-refresh', disabled: loading.value || busy.value, onClick: load }, '刷新状态') : null,
+    h('div', { class: 'order-checkout-actions' }, [
+      tradeNo || error.value ? h('button', { class: 'order-checkout-refresh', disabled: loading.value || busy.value, onClick: load }, '刷新状态') : null,
+      tradeNo ? h('button', { class: 'order-checkout-refresh', disabled: busy.value, onClick: () => navigate('/order') }, '返回我的订单') : null,
+      tradeNo && status() === 0 && !(supplement() && record.value?.payment_id) && !qr.value ? h('button', { class: 'order-checkout-refresh', disabled: busy.value || loading.value, onClick: cancel }, '取消订单') : null,
+    ]),
   ]) });
 }

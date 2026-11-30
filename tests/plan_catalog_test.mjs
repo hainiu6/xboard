@@ -39,7 +39,7 @@ const node = (type, props = {}, children = []) => ({ type, props, children });
 const walk = item => item && typeof item === 'object' ? [item, ...(Array.isArray(item.children) ? item.children.flatMap(walk) : [])] : [];
 globalThis.location = {origin:'https://panel.test'};
 async function harness(overrides = {}) {
-  let mounted, routeChanged;
+  let mounted;
   const cleanups=[], calls=[], redirects=[], navigations=[];
   const saved = new Map();
   const state={total:18000,status:0,orders:[],methods:[{id:1,name:'支付宝',handling_fee_fixed:0,handling_fee_percent:0}],user:{},...overrides};
@@ -79,14 +79,14 @@ async function harness(overrides = {}) {
       throw new Error(url);
     }
   };
-  const page=createPlansPage({h:node,ref:value=>({value}),onMounted:callback=>{mounted=callback;},onUnmounted:callback=>cleanups.push(callback),Layout:'layout',QRCode:'qr',Modal:'modal',api,getConfig:()=>({currency_symbol:'¥'}),getUser:()=>state.user,confirm:async()=>state.confirm!==false,openPayment:url=>redirects.push(url),navigate:url=>navigations.push(url),getRequestedOrder:()=>state.requestedOrder,onRequestedOrderChange:callback=>{routeChanged=callback;return ()=>{};}});
+  const page=createPlansPage({h:node,ref:value=>({value}),onMounted:callback=>{mounted=callback;},onUnmounted:callback=>cleanups.push(callback),Layout:'layout',QRCode:'qr',Modal:'modal',api,getConfig:()=>({currency_symbol:'¥'}),getUser:()=>state.user,confirm:async()=>state.confirm!==false,openPayment:url=>redirects.push(url),navigate:url=>navigations.push(url)});
   const render=page.setup(); await mounted();
   const nodes=()=>walk(render().children.default()[0]);
   const payButton=()=>nodes().find(item=>item.props.class==='purchase-checkout-action').children.find(item=>item.type==='button');
   const choose=()=>nodes().find(item=>item.type==='button'&&item.children?.some?.(child=>child?.props?.class==='purchase-period-main'&&JSON.stringify(child).includes('一年'))).props.onClick();
   const couponInput=value=>nodes().find(item=>item.type==='input'&&item.props['aria-label']==='优惠券代码').props.onInput({target:{value}});
   const validateCoupon=()=>nodes().find(item=>item.type==='button'&&item.children==='使用优惠券').props.onClick();
-  return {state,calls,redirects,navigations,nodes,payButton,choose,couponInput,validateCoupon,routeChanged,dispose:()=>cleanups.forEach(callback=>callback())};
+  return {state,calls,redirects,navigations,nodes,payButton,choose,couponInput,validateCoupon,dispose:()=>cleanups.forEach(callback=>callback())};
 }
 const count=(h,url)=>h.calls.filter(call=>call[0]==='POST'&&call[1]===url).length;
 const run=async(name,test)=>{await test();console.log('✓ '+name);};
@@ -182,23 +182,12 @@ await run('Cycle changes clear coupon eligibility and do not alter a created ord
  assert.equal(period().props.disabled,true);h.dispose();
 });
 assert.deepEqual(displayFeatures({content:'速度：10Mbps\n设备：支持 2 个设备在线\nIP人数：100人共享'}).map(item=>item.text),['100人共享','10M 连接速度','2台设备同时在线']);
-await run('Order history resumes the selected older order and its previous payment method',async()=>{
- const h=await harness({requestedOrder:'older',methods:[{id:1},{id:2}],orders:[{trade_no:'newest',status:0},{trade_no:'older',status:0,payment_id:2,total_amount:7000}]});
- assert.ok(JSON.stringify(h.nodes()).includes('已创建待支付订单'));
- assert.ok(JSON.stringify(h.nodes()).includes('¥70.00'));
- await h.payButton().props.onClick();assert.equal(count(h,'/user/order/save'),0);
- assert.deepEqual(h.calls.find(call=>call[1]==='/user/order/checkout')[2],{trade_no:'older',method:2});
- h.nodes().find(item=>item.type==='button'&&item.children==='继续选购').props.onClick();
- assert.deepEqual(h.navigations,['/plan']);assert.equal(count(h,'/user/order/cancel'),0);
- await h.payButton().props.onClick();assert.equal(count(h,'/user/order/save'),1);h.dispose();
-});
-await run('A missing or cancelled order never falls through to a new purchase',async()=>{
- for(const requestedOrder of ['someone-else','cancelled']) {
-   const h=await harness({requestedOrder,plans:catalogPlans,orders:[{trade_no:'cancelled',status:2}]});
-   assert.equal(h.payButton().props.disabled,true);
-   await h.payButton().props.onClick();assert.equal(count(h,'/user/order/save'),0);
-   assert.equal(count(h,'/user/order/checkout'),0);h.dispose();
- }
+await run('Catalog opens without requesting or displaying existing unpaid orders',async()=>{
+ const h=await harness({plans:catalogPlans,orders:[{trade_no:'old',status:0}]});
+ assert.ok(!h.calls.some(call=>call[1]==='/user/order/fetch'));
+ assert.ok(!JSON.stringify(h.nodes()).includes('待支付'));
+ assert.equal(h.payButton().props.disabled,false);
+ h.dispose();
 });
 const bundle=await readFile(new URL('../theme/Xboard/assets/umi.js',import.meta.url),'utf8');
 assert.ok(bundle.includes('/*126_PLAN_CATALOG*/'));
