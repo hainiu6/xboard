@@ -284,8 +284,18 @@ export function createPlansPage({ h, ref, onMounted, onUnmounted, Layout, QRCode
             coupon.value ? h('p', { class: 'purchase-coupon-success', role: 'status' }, `${coupon.value.name || '优惠券'} 已生效，预计减免 ${price(couponDiscount(selected.value?.option.cents || 0, coupon.value))}`) : null,
             couponError.value ? h('p', { class: 'purchase-inline-error', role: 'alert' }, couponError.value) : null,
           ]),
+          selected.value ? h('div', { class: 'purchase-breakdown', 'aria-label': '金额明细' }, [
+            (hasOrder() ? Number(order.value.discount_amount) : estimate().discount) > 0
+              ? h('span', {}, `优惠抵扣 −${price(hasOrder() ? order.value.discount_amount : estimate().discount)}`) : null,
+            (hasOrder() ? Number(order.value.balance_amount) : estimate().balance) > 0
+              ? h('span', {}, `余额抵扣 −${price(hasOrder() ? order.value.balance_amount : estimate().balance)}`) : null,
+            Number(order.value?.surplus_amount) > 0
+              ? h('span', {}, `旧订阅折抵 −${price(order.value.surplus_amount)}`) : null,
+            paymentFee(payable(), chosenMethod()) > 0
+              ? h('span', {}, `手续费 +${price(paymentFee(payable(), chosenMethod()))}`) : null,
+            hasOrder() ? h('small', {}, `订单号：${order.value.trade_no}`) : null,
+          ]) : null,
         ]) : null,
-        selected.value ? h('div', { class: 'purchase-breakdown', 'aria-label': '金额明细' }, [(hasOrder() ? Number(order.value.discount_amount) : estimate().discount) > 0 ? h('span', {}, `优惠抵扣 −${price(hasOrder() ? order.value.discount_amount : estimate().discount)}`) : null, (hasOrder() ? Number(order.value.balance_amount) : estimate().balance) > 0 ? h('span', {}, `余额抵扣 −${price(hasOrder() ? order.value.balance_amount : estimate().balance)}`) : null, Number(order.value?.surplus_amount) > 0 ? h('span', {}, `旧订阅折抵 −${price(order.value.surplus_amount)}`) : null, paymentFee(payable(), chosenMethod()) > 0 ? h('span', {}, `手续费 +${price(paymentFee(payable(), chosenMethod()))}`) : null, hasOrder() ? h('small', {}, `订单号：${order.value.trade_no}`) : null]) : null,
         paymentError.value ? h('div', { class: 'purchase-inline-error purchase-payment-error', role: 'alert' }, paymentError.value) : null,
         ((hasOrder() && !completed.value) || orderUnavailable.value) ? h('div', { class: 'purchase-order-lock' }, [
           h('button', { type: 'button', disabled: busy.value, onClick: continueShopping }, '继续选购'),

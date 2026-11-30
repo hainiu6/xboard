@@ -167,6 +167,37 @@ if dashboard_shortcuts not in source:
     end = source.index(shortcut_end, start)
     source = source[:start] + dashboard_shortcuts + source[end + len(',8,["title"])'):]
 
+# Reuse the subscription response and the existing configuration documentation.
+dashboard_extra = ''',
+Lr(E,{title:e.$t("连接指南"),class:"dashboard-connect"},{
+  default:()=>[
+    Lr("ol",{class:"dashboard-setup-steps"},[
+      ["安装客户端","在使用文档里选择对应设备的教程。"],
+      ["导入订阅",b.value?.plan_id?"通过「一键订阅」导入客户端，或复制链接后手动导入。":"选购套餐后，在仪表盘使用「一键订阅」。"],
+      ["连接节点","在客户端选择所需节点，开启连接。"]
+    ].map(([title,detail],index)=>Lr("li",{key:title},[
+      Lr("span",{class:"dashboard-step-number","aria-hidden":"true"},String(index+1)),
+      Lr("div",null,[Lr("strong",null,e.$t(title)),Lr("p",null,e.$t(detail))])
+    ]))),
+    Lr("a",{class:"dashboard-connect-link",href:"/#/knowledge"},e.$t("使用文档")+" →")
+  ]
+}),
+b.value?.plan_id?Lr(E,{title:e.$t("订阅详情"),class:"dashboard-details"},{
+  default:()=>{
+    const {u,d,device_limit:deviceLimit,speed_limit:speedLimit}=b.value;
+    const rows=[
+      ["上传流量",It(Kf)(Number(u||0)/1024/1024/1024)+" GB"],
+      ["下载流量",It(Kf)(Number(d||0)/1024/1024/1024)+" GB"],
+      ["设备上限",deviceLimit===null?e.$t("不限"):deviceLimit===undefined?"—":String(deviceLimit)],
+      ["速率上限",speedLimit===null?e.$t("不限"):speedLimit===undefined?"—":speedLimit+" Mbps"]
+    ];
+    return Lr("dl",{class:"dashboard-detail-grid"},rows.map(([label,value])=>
+      Lr("div",{key:label},[Lr("dt",null,e.$t(label)),Lr("dd",null,value)])));
+  }
+}):null'''
+if dashboard_shortcuts + dashboard_extra not in source:
+    source = source.replace(dashboard_shortcuts, dashboard_shortcuts + dashboard_extra, 1)
+
 orders_bridge = '/*126_ORDERS*/(window.Xboard126&&window.Xboard126.createOrdersPage?window.Xboard126.createOrdersPage({h:Lr,ref:Et,onMounted:Dn,Layout:Zj,api:{get:e=>EN.get(e),post:(e,t)=>EN.post(e,t)},getConfig:()=>_N().appConfig,navigate:e=>qN.push(e),confirm:e=>Promise.resolve(window.confirm(e))}):UK)/*126_END_ORDERS*/'
 if '/*126_ORDERS*/' in source:
     source = re.sub(r'/\*126_ORDERS\*/.*?/\*126_END_ORDERS\*/', lambda _: orders_bridge, source)
