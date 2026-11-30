@@ -20,8 +20,8 @@
     <div class="hn-masthead">
       <section class="hn-hero hn-container" aria-labelledby="hero-title">
         <div class="hn-hero-copy">
-          <h1 id="hero-title">面向 AI 的<em>家宽 VPN</em></h1>
-          <p class="hn-description">选用高纯净度双 ISP 原生 IP，连接你常用的 AI 对话、编程与协作工具。</p>
+          <h1 id="hero-title">家宽 VPN<em>为 AI 工作优化</em></h1>
+          <p class="hn-description">通过高纯净度双 ISP 原生 IP，连接常用的 AI 对话、编程与协作工具。</p>
           <div class="hn-actions">
             <a class="hn-button" href="/#/register?redirect=/plan">立即注册 <span aria-hidden="true">→</span></a>
             <a class="hn-button hn-outline" href="/#/login">登录</a>
@@ -49,9 +49,8 @@
               <div><dt>网络接入</dt><dd>住宅宽带</dd></div>
               <div><dt>IP 类型</dt><dd>双 ISP 原生 IP</dd></div>
               <div><dt>IP 环境</dt><dd>高纯净度</dd></div>
-              <div><dt>场景优化</dt><dd>AI 对话与编程</dd></div>
             </dl>
-            <a class="hn-secondary" href="/#/plan">查看套餐与线路 <span aria-hidden="true">→</span></a>
+            <a class="hn-secondary" href="/#/plan">查看套餐 <span aria-hidden="true">→</span></a>
           </section>
         </div>
       </section>

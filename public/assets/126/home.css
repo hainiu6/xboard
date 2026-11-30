@@ -35,9 +35,9 @@
   border-block: 1px solid var(--line);
   background: radial-gradient(ellipse at 50% 18%, #fff 15%, #f2f9fd 80%);
 }
-.hn-hero { padding-block: clamp(38px, 5vw, 70px) clamp(26px, 4vw, 52px); }
+.hn-hero { padding-block: clamp(28px, 4.2vw, 58px) clamp(25px, 3vw, 45px); }
 .hn-hero-copy { text-align: center; }
-.hn-hero h1 { font-size: clamp(36px, 5.2vw, 71px); line-height: 1.15; letter-spacing: -.055em; font-weight: 820; }
+.hn-hero h1 { font-size: clamp(34px, 4.8vw, 67px); line-height: 1.15; letter-spacing: -.055em; font-weight: 820; }
 .hn-hero em { color: #174dc2; font-style: normal; margin-inline-start: .16em; }
 .hn-description { max-width: 37em; margin: 16px auto 0; color: var(--muted); font-size: clamp(16px, 1.5vw, 19px); text-wrap: pretty; }
 .hn-hero-copy .hn-actions { justify-content: center; }
@@ -73,9 +73,10 @@
 .hn-network { padding: clamp(14px, 2.1vw, 27px); background: linear-gradient(140deg, #fff, #eef8fc); }
 .hn-network-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
 .hn-atlas h2 { font-size: 19px; letter-spacing: -.02em; }
-.hn-regions { display: flex; gap: 2px; padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+.hn-regions { display: flex; gap: 3px; padding: 3px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
 .hn-regions[hidden] { display: none; }
-.hn-regions button { padding: 6px 10px; border: 0; border-radius: 5px; color: var(--muted); background: transparent; font: inherit; font-size: 13px; cursor: pointer; }
+.hn-regions button { min-height: 34px; padding: 6px 11px; border: 0; border-radius: 5px; color: var(--muted); background: transparent; font: inherit; font-size: 13px; cursor: pointer; }
+.hn-regions button:hover { color: #134da1; background: #f1f6ff; }
 .hn-regions button[aria-pressed=true] { color: #134da1; background: #e2efff; font-weight: 750; }
 .hn-map { position: relative; margin-top: 16px; }
 .hn-map img { display: block; width: 100%; height: auto; }

@@ -20,7 +20,7 @@ async function syncSurface() {
   const heading = document.getElementById('auth-welcome');
   const subtitle = document.getElementById('auth-subtitle');
   if (heading && subtitle) {
-    heading.textContent = route === '#/register' ? '开启你的连接' : route === '#/forgetpassword' ? '找回你的账户' : '欢迎回来';
+    heading.textContent = route === '#/register' ? '创建账号' : route === '#/forgetpassword' ? '重置密码' : '登录账号';
     subtitle.textContent = route === '#/register' ? `创建你的 ${window.settings.title} 账号` : route === '#/forgetpassword' ? '验证邮箱，重新设置登录密码' : `登录你的 ${window.settings.title} 账号`;
   }
   if (surface === 'home' || portalStarted) return;

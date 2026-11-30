@@ -126,43 +126,63 @@ html[data-surface=portal] :is(#portal-stage, #portal-content, #app) { height: 10
 .portal-home-button:hover { background: var(--site-tint); }
 .dashboard-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
   align-items: stretch;
   gap: 18px;
   width: 100%;
-  max-width: 1420px;
+  max-width: 1340px;
   margin: 0 auto 24px;
 }
 .dashboard-grid > :not(.dashboard-subscription, .dashboard-shortcuts) { grid-column: 1 / -1; }
 #app .dashboard-subscription {
-  --n-color: var(--site-tint) !important;
-  min-height: 230px;
+  --n-color: var(--site-card) !important;
+  background-image: linear-gradient(145deg, var(--site-tint), var(--site-card) 68%);
 }
-.dashboard-plan-name { margin: 0 0 12px; font-size: clamp(22px, 3vw, 32px); font-weight: 760; line-height: 1.25; }
-.dashboard-subscription .n-progress { margin-block: 6px 12px; }
+#app .dashboard-grid .n-card-header { padding-bottom: 13px; }
+.dashboard-plan-name { margin: 0 0 7px; color: var(--site-ink); font-size: clamp(23px, 3vw, 33px); font-weight: 780; line-height: 1.25; overflow-wrap: anywhere; }
+.dashboard-subscription .n-progress { margin-block: 13px 6px; }
+.dashboard-traffic-summary { color: var(--site-muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+#app .dashboard-import { margin: 18px 10px 0 0; min-height: 39px; }
+.dashboard-close-import { margin-top: 8px; }
 .dashboard-plan-empty {
   display: flex;
   width: 100%;
-  min-height: 108px;
-  gap: 10px;
+  min-height: 64px;
+  gap: 9px;
   justify-content: center;
   align-items: center;
   border: 1px dashed var(--site-link);
-  background: transparent;
+  background: var(--site-card);
   border-radius: 10px;
   color: var(--site-link);
   font-weight: 720;
   cursor: pointer;
 }
-.dashboard-plan-empty:hover { background: var(--site-card); }
+.dashboard-plan-empty:hover { background: var(--site-tint); }
 .dashboard-plan-empty > div { color: inherit; }
-#app .dashboard-shortcuts .n-list > .n-list-item { padding: 12px 18px; }
-.dashboard-shortcuts .n-list-item-content { min-width: 0; }
-.dashboard-shortcuts .text-base { font-weight: 670; }
-.dashboard-shortcuts :is(.text-sm, .text-3xl) { color: var(--site-muted); }
+.dashboard-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.dashboard-actions button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 58px;
+  padding: 10px 13px;
+  border: 1px solid var(--site-line);
+  border-radius: 10px;
+  background: var(--site-input);
+  color: var(--site-ink);
+  font-size: 14px;
+  text-align: start;
+  font-weight: 650;
+  cursor: pointer;
+}
+.dashboard-actions button:hover { border-color: var(--site-link); background: var(--site-tint); color: var(--site-link); }
+.dashboard-action-arrow { color: var(--site-link); font-size: 16px; }
 
+html[data-surface=auth] body { min-height: 100vh; background: linear-gradient(160deg, var(--site-card), var(--site-canvas) 66%); }
 #portal-chrome {
-  width: min(1060px, calc(100% - 48px));
+  width: min(950px, calc(100% - 48px));
   height: 76px;
   margin-inline: auto;
   display: flex;
@@ -174,8 +194,9 @@ html[data-surface=portal] :is(#portal-stage, #portal-content, #app) { height: 10
 .portal-back { color: var(--site-link); font-size: 14px; font-weight: 680; }
 html[data-surface=auth] #portal-stage {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  width: min(1060px, calc(100% - 48px));
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
+  grid-template-areas: "form story";
+  width: min(950px, calc(100% - 48px));
   margin: 12px auto 40px;
   background: var(--site-card);
   border: 1px solid var(--site-line);
@@ -185,21 +206,25 @@ html[data-surface=auth] #portal-stage {
 }
 html[data-surface=auth] #auth-story {
   display: grid;
+  grid-area: story;
   align-content: center;
-  gap: 20px;
+  gap: 9px;
   padding: clamp(24px, 4vw, 45px);
+  border-inline-start: 1px solid var(--site-line);
   background: var(--site-tint);
 }
 #auth-story h2 { margin: 0; line-height: 1.25; font-size: clamp(25px, 3vw, 40px); font-weight: 770; letter-spacing: -.04em; }
-#auth-story img { display: block; width: 100%; height: auto; border-radius: 14px; }
+#auth-story p { margin: 0; color: var(--site-muted); font-size: 15px; }
+#auth-story img { display: block; width: 100%; height: auto; margin-top: 19px; }
 html[data-surface=auth] #portal-content {
+  grid-area: form;
   min-width: 0;
   padding: clamp(26px, 4vw, 50px);
   display: flex;
   flex-direction: column;
   justify-content: center;
 }
-html[data-surface=auth] #auth-account-heading { display: block; margin-bottom: 15px; }
+html[data-surface=auth] #auth-account-heading { display: block; margin-bottom: 22px; }
 #auth-account-heading h1 { margin: 0 0 7px; font-size: clamp(28px, 4vw, 36px); line-height: 1.22; letter-spacing: -.03em; }
 #auth-account-heading p { margin: 0; color: var(--site-muted); font-size: 14px; }
 html[data-surface=auth] #app .n-config-provider > div { background: transparent !important; }
@@ -213,14 +238,18 @@ html[data-surface=auth] #app .n-card {
 }
 html[data-surface=auth] #app :is(.n-card__content, .p-6) { padding: 0 !important; }
 html[data-surface=auth] #app :is(.text-4xl, .text-muted, .text-center:has(img)) { display: none !important; }
+#app .auth-field-label { display: block; margin-bottom: 5px; color: var(--site-ink); font-size: 14px; font-weight: 680; }
+html[data-surface=auth] #app .p-6 > .mt-5 { margin-top: 13px; }
+html[data-surface=auth] #app .p-6 > .mt-5:has(> label[for="auth-email"]) { margin-top: 0; }
 html[data-surface=auth] #app .n-input {
   --n-height: 46px !important;
   --n-color: var(--site-input) !important;
   --n-text-color: var(--site-ink) !important;
   --n-placeholder-color: var(--site-muted) !important;
 }
+#app :is(#auth-email, #auth-email-code, #auth-password, #auth-confirmation)::placeholder { color: transparent; }
 html[data-surface=auth] #app .n-button--primary-type { min-height: 44px; font-weight: 720; }
-html[data-surface=auth] #app .bg-\[--n-color-embedded\] { background: transparent !important; padding: 16px 0 0 !important; }
+html[data-surface=auth] #app .bg-\[--n-color-embedded\] { background: transparent !important; padding: 15px 0 0 !important; margin-top: 17px; border-top: 1px solid var(--site-line); flex-wrap: wrap; gap: 9px; }
 #portal-load-error { padding: 30px; max-width: 560px; margin: 30px auto; }
 #portal-load-error button { background: var(--site-accent); color: #fff; border: 0; padding: 10px 14px; border-radius: 8px; margin-right: 10px; }
 @media (max-width: 950px) {

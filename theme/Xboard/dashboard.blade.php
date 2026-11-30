@@ -44,11 +44,12 @@
   </div>
   <div id="portal-stage">
     <aside id="auth-story" aria-labelledby="auth-story-title">
-      <h2 id="auth-story-title">跨境 AI 网络</h2>
-      <img src="/assets/126/network-loop.webp" width="960" height="720" alt="" loading="lazy">
+      <h2 id="auth-story-title">家宽 VPN</h2>
+      <p>双 ISP 原生 IP，为 AI 对话与编程优化。</p>
+      <img src="/assets/126/vpn-region-map.png" width="1440" height="560" alt="" loading="lazy">
     </aside>
     <div id="portal-content">
-      <div id="auth-account-heading"><h1 id="auth-welcome">欢迎回来</h1><p id="auth-subtitle">登录你的 {{ $title }} 账号</p></div>
+      <div id="auth-account-heading"><h1 id="auth-welcome">登录账号</h1><p id="auth-subtitle">登录你的 {{ $title }} 账号</p></div>
       <div id="app"></div>
     </div>
   </div>

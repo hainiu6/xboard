@@ -49,12 +49,80 @@ replace_once('Ir("header",{class:"flex items-center bg-white px-4",dark:"bg-dark
 replace_once('vq={class:"mb-1 md:mb-10"}', 'vq={class:"dashboard-grid"}')
 replace_once('Lr(E,{title:e.$t("我的订阅"),class:"mt-1 rounded-md md:mt-5"}',
     'Lr(E,{title:e.$t("我的订阅"),class:"dashboard-subscription"}')
-replace_once('Lr(E,{title:e.$t("捷径"),class:"mt-5 rounded-md","content-style":"padding: 0"}',
-    'Lr(E,{title:e.$t("捷径"),class:"dashboard-shortcuts","content-style":"padding: 0"}')
+if 'class:"dashboard-actions"' not in source:
+    replace_once('Lr(E,{title:e.$t("捷径"),class:"mt-5 rounded-md","content-style":"padding: 0"}',
+        'Lr(E,{title:e.$t("捷径"),class:"dashboard-shortcuts","content-style":"padding: 0"}')
 replace_once('zr("div",{key:2,class:"cursor-pointer pt-5 text-center",onClick:t[10]',
     'zr("button",{key:2,type:"button",class:"dashboard-plan-empty",onClick:t[10]')
 replace_once('wq={class:"text-block mb-4 pt-5 text-xl font-semibold"}',
     'wq={class:"dashboard-plan-name"}')
+
+# Keep field labels visible when users enter account details.
+auth_fields = [
+    ('vQ', '邮箱', 'email', 'autocomplete:"email"'),
+    ('mQ', '邮箱验证码', 'email-code', 'autocomplete:"one-time-code"'),
+    ('gQ', '密码', 'password', 'autocomplete:$.value==="login"?"current-password":"new-password"'),
+    ('bQ', '再次输入密码', 'confirmation', 'autocomplete:"new-password"'),
+    ('yQ', '邀请码', 'invite', ''),
+]
+for wrapper, label, name, attributes in auth_fields:
+    field_id = 'auth-' + name
+    field_start = 'Ir("div",'+wrapper+',['
+    label_node = f'Ir("label",{{for:"{field_id}",class:"auth-field-label"}},oe(e.$t("{label}")),1),'
+    if field_start + label_node not in source:
+        replace_once(field_start, field_start + label_node)
+    start = source.index(field_start + label_node)
+    placeholder = source.index('placeholder:', start)
+    end = source.index('},null,8,', placeholder)
+    props = '"input-props":{id:"'+field_id+'"' + (',' + attributes if attributes else '') + '}'
+    if 'id:"'+field_id+'"' not in source[start:end]:
+        before = source[start:end]
+        if name in ('email', 'password'):
+            updated = re.sub(r'"input-props":\{autocomplete:"[^"]+"\}', lambda _: props, before, count=1)
+        else:
+            updated = before.replace('placeholder:', props + ',placeholder:', 1)
+        if before == updated:
+            raise SystemExit('Cannot label auth field: ' + name)
+        source = source[:start] + updated + source[end:]
+        if name == 'password':
+            keys = source.index('["value","placeholder"]', start + len(updated))
+            source = source[:keys] + '["value","placeholder","input-props"]' + source[keys + len('["value","placeholder"]'):]
+
+# Surface the existing subscription importer at the point of use.
+traffic_summary = 'Ir("div",null,oe(e.$tc("已用 {used} / 总计 {total}"'
+replace_once(traffic_summary, traffic_summary.replace('null,','{class:"dashboard-traffic-summary"},',1))
+replace_once('Lr(N,{type:"line",percentage:w.value,processing:"",color:T.value}',
+    'Lr(N,{type:"line",percentage:w.value,color:T.value}')
+renew_button = '(null==(g=b.value)?void 0:g.expired_at)&&((null==(y=b.value)?void 0:y.expired_at)||0)<Date.now()/1e3?'
+dashboard_import_state = 'const u=Et(!1),d=Et(!1),p=Et(""),h=Et(["auto"])'
+import_handlers = ',openSubscription=()=>{u.value=!0},closeSubscription=()=>{u.value=!1}'
+if dashboard_import_state + import_handlers not in source:
+    replace_once(dashboard_import_state, dashboard_import_state + import_handlers)
+import_help = 'Dr(oe(e.$t("不会使用，查看使用教程")),1)])),_:1})'
+replace_once(import_help+'])])),_:1})])),_:1},8,["show"])',
+    import_help+',Lr(_,{class:"dashboard-close-import w-full",onClick:closeSubscription},{default:()=>e.$t("关闭")})'+'])])),_:1})])),_:1},8,["show"])')
+import_button = 'b.value.subscribe_url?Lr(_,{type:"primary",class:"dashboard-import",onClick:openSubscription},{default:()=>e.$t("一键订阅")}):null,'
+if import_button + renew_button not in source:
+    replace_once(renew_button, import_button + renew_button)
+
+# Keep shortcuts keyboard-accessible, with the same routes as the surrounding portal.
+shortcut_start = 'Lr(E,{title:e.$t("捷径"),class:"dashboard-shortcuts","content-style":"padding: 0"}'
+dashboard_shortcuts = '''Lr(E,{title:e.$t("捷径"),class:"dashboard-shortcuts"},{
+  default:()=>Lr("div",{class:"dashboard-actions"},[
+    {title:"查看教程",open:()=>It(qN).push("/knowledge")},
+    {title:b.value?.plan_id?"续费订阅":"购买订阅",open:()=>It(qN).push(It(i).plan_id?"/plan/"+It(i).plan_id:"/plan")},
+    {title:"我的订单",open:()=>It(qN).push("/order")},
+    {title:"我的工单",open:()=>It(qN).push("/ticket")}
+  ].map(({title,open})=>Lr("button",{type:"button",key:title,onClick:open},[
+    Lr("span",null,e.$t(title)),
+    Lr("span",{"aria-hidden":"true",class:"dashboard-action-arrow"},"→")
+  ])))
+})'''
+if dashboard_shortcuts not in source:
+    start = source.index(shortcut_start)
+    shortcut_end = ',8,["title"])])]})),_:1})}}}),jq='
+    end = source.index(shortcut_end, start)
+    source = source[:start] + dashboard_shortcuts + source[end + len(',8,["title"])'):]
 
 orders_bridge = '/*126_ORDERS*/(window.Xboard126&&window.Xboard126.createOrdersPage?window.Xboard126.createOrdersPage({h:Lr,ref:Et,onMounted:Dn,Layout:Zj,api:{get:e=>EN.get(e),post:(e,t)=>EN.post(e,t)},getConfig:()=>_N().appConfig,navigate:e=>qN.push(e),confirm:e=>Promise.resolve(window.confirm(e))}):UK)/*126_END_ORDERS*/'
 if '/*126_ORDERS*/' in source:
