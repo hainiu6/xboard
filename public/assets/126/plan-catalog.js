@@ -239,8 +239,51 @@ export function createPlansPage({ h, ref, onMounted, onUnmounted, Layout, QRCode
         loading.value ? h('div', { class: 'purchase-state', role: 'status' }, '正在加载套餐…') : error.value ? h('div', { class: 'purchase-state', role: 'alert' }, [h('p', {}, error.value), h('button', { type: 'button', onClick: load }, '重新加载')]) : h('div', { class: 'purchase-grid' }, plans.value.map(renderCard).filter(Boolean)),
         !loading.value && !error.value && !plans.value.length ? h('div', { class: 'purchase-state' }, '暂无可购买套餐，请稍后再来。') : null,
         !loading.value && !error.value ? h('div', { class: 'purchase-settings' }, [
-          h('section', { class: 'purchase-method-panel', 'aria-labelledby': 'purchase-method-title' }, [h('h2', { id: 'purchase-method-title' }, '选择支付方式'), h('div', { class: 'purchase-methods', role: 'group', 'aria-label': '支付方式' }, methods.value.map(method => h('button', { type: 'button', disabled: busy.value || completed.value, 'aria-pressed': String(methodId.value) === String(method.id), class: ['purchase-method', String(methodId.value) === String(method.id) && 'is-selected'], onClick: () => { methodId.value = method.id; paymentError.value = ''; } }, [h('span', { class: 'purchase-method-icon' }, String(method.name || '支付').includes('微信') ? '微' : '支'), h('span', {}, [h('strong', {}, method.name), h('small', {}, Number(method.handling_fee_fixed) || Number(method.handling_fee_percent) ? `手续费：${price(Number(method.handling_fee_fixed) || 0)} + ${Number(method.handling_fee_percent) || 0}%` : '无需支付手续费')]), h('span', { class: 'purchase-method-check', 'aria-hidden': 'true' }, String(methodId.value) === String(method.id) ? '✓' : '○')]))), !methods.value.length ? h('p', {}, '暂无在线支付方式；若优惠或余额全额抵扣，可直接完成订单。') : null]),
-          h('section', { class: 'purchase-coupon-panel', 'aria-labelledby': 'purchase-coupon-title' }, [h('h2', { id: 'purchase-coupon-title' }, '优惠抵扣'), h('p', {}, hasOrder() ? '订单已创建，金额以服务器核算结果为准。' : '输入优惠券，账户余额将在下单时自动抵扣。'), h('div', { class: 'purchase-coupon-input' }, [h('input', { 'aria-label': '优惠券代码', placeholder: '输入优惠券代码', value: couponInput.value, disabled: busy.value || hasOrder() || completed.value, onInput: event => { couponInput.value = event.target.value; clearCoupon(); } }), h('button', { type: 'button', disabled: !selected.value || !couponInput.value.trim() || couponBusy.value || busy.value || hasOrder(), onClick: validateCoupon }, couponBusy.value ? '校验中…' : '使用优惠券')]), coupon.value ? h('p', { class: 'purchase-coupon-success', role: 'status' }, `${coupon.value.name || '优惠券'} 已生效，预计减免 ${price(couponDiscount(selected.value?.option.cents || 0, coupon.value))}`) : null, couponError.value ? h('p', { class: 'purchase-inline-error', role: 'alert' }, couponError.value) : null]),
+          h('section', { class: 'purchase-method-panel', 'aria-labelledby': 'purchase-method-title' }, [
+            h('h2', { id: 'purchase-method-title' }, '支付方式'),
+            methods.value.length
+              ? h('div', { class: 'purchase-methods', role: 'group', 'aria-labelledby': 'purchase-method-title' }, methods.value.map(method => {
+                const chosen = String(methodId.value) === String(method.id);
+                const fixed = Number(method.handling_fee_fixed) || 0;
+                const percent = Number(method.handling_fee_percent) || 0;
+                return h('button', {
+                  type: 'button',
+                  disabled: busy.value || completed.value,
+                  'aria-pressed': chosen,
+                  class: ['purchase-method', chosen && 'is-selected'],
+                  onClick: () => { methodId.value = method.id; paymentError.value = ''; },
+                }, [
+                  h('span', { class: 'purchase-method-check', 'aria-hidden': 'true' }, chosen ? '✓' : ''),
+                  h('span', { class: 'purchase-method-name' }, [
+                    h('strong', {}, method.name),
+                    fixed || percent ? h('small', {}, `手续费 ${price(fixed)} + ${percent}%`) : null,
+                  ]),
+                ]);
+              }))
+              : h('p', {}, '暂无在线支付方式。优惠或余额全额抵扣后可直接下单。'),
+          ]),
+          h('section', { class: 'purchase-coupon-panel', 'aria-labelledby': 'purchase-coupon-title' }, [
+            h('div', { class: 'purchase-coupon-heading' }, [
+              h('h2', { id: 'purchase-coupon-title' }, '优惠抵扣'),
+              !hasOrder() ? h('small', {}, '余额自动抵扣') : null,
+            ]),
+            h('div', { class: 'purchase-coupon-input' }, [
+              h('input', {
+                'aria-label': '优惠券代码',
+                placeholder: '输入优惠券代码',
+                value: couponInput.value,
+                disabled: busy.value || hasOrder() || completed.value,
+                onInput: event => { couponInput.value = event.target.value; clearCoupon(); },
+              }),
+              h('button', {
+                type: 'button',
+                disabled: !selected.value || !couponInput.value.trim() || couponBusy.value || busy.value || hasOrder(),
+                onClick: validateCoupon,
+              }, couponBusy.value ? '校验中…' : '使用优惠券'),
+            ]),
+            coupon.value ? h('p', { class: 'purchase-coupon-success', role: 'status' }, `${coupon.value.name || '优惠券'} 已生效，预计减免 ${price(couponDiscount(selected.value?.option.cents || 0, coupon.value))}`) : null,
+            couponError.value ? h('p', { class: 'purchase-inline-error', role: 'alert' }, couponError.value) : null,
+          ]),
         ]) : null,
         selected.value ? h('div', { class: 'purchase-breakdown', 'aria-label': '金额明细' }, [(hasOrder() ? Number(order.value.discount_amount) : estimate().discount) > 0 ? h('span', {}, `优惠抵扣 −${price(hasOrder() ? order.value.discount_amount : estimate().discount)}`) : null, (hasOrder() ? Number(order.value.balance_amount) : estimate().balance) > 0 ? h('span', {}, `余额抵扣 −${price(hasOrder() ? order.value.balance_amount : estimate().balance)}`) : null, Number(order.value?.surplus_amount) > 0 ? h('span', {}, `旧订阅折抵 −${price(order.value.surplus_amount)}`) : null, paymentFee(payable(), chosenMethod()) > 0 ? h('span', {}, `手续费 +${price(paymentFee(payable(), chosenMethod()))}`) : null, hasOrder() ? h('small', {}, `订单号：${order.value.trade_no}`) : null]) : null,
         paymentError.value ? h('div', { class: 'purchase-inline-error purchase-payment-error', role: 'alert' }, paymentError.value) : null,
