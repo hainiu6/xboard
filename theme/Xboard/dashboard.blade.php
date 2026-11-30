@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="description" content="{{ $description }}" />
-  <meta name="theme-color" content="#0057ff" />
+  <meta name="theme-color" content="#234cd5" />
   <link rel="icon" type="image/svg+xml" href="/assets/126/logo.svg" />
   <title>{{ $title }}</title>
   <script>
@@ -40,17 +40,15 @@
   </div>
   <div id="portal-chrome">
     <a class="portal-brand" href="/" aria-label="返回首页"><img class="brand-logo" src="/assets/126/logo.svg" width="40" height="40" alt="" />{{ $title }}</a>
-    <span class="portal-chrome-label">用户中心</span>
     <a class="portal-back" href="/">返回首页 <span aria-hidden="true">↗</span></a>
   </div>
   <div id="portal-stage">
     <aside id="auth-story" aria-labelledby="auth-story-title">
-      <p class="eyebrow">01 / 126 NETWORK</p>
-      <div><h2 id="auth-story-title">跨境 AI<br>专用网络</h2><p class="auth-story-copy">为 AI 会话与持续运行的工作流，<br>提供更从容的连接体验。</p></div>
-      <div class="auth-network" aria-hidden="true"><svg viewBox="0 0 400 180" fill="none"><path d="M35 119Q115 20 200 70T365 101M35 119Q185 170 365 101" stroke="#ffd60a" stroke-width="2" stroke-dasharray="7 8"/><circle cx="35" cy="119" r="6" fill="#ffd60a"/><circle cx="200" cy="70" r="6" fill="#ffd60a"/><circle cx="365" cy="101" r="6" fill="#ffd60a"/></svg><span>AI NETWORK · 126</span></div>
+      <h2 id="auth-story-title">跨境 AI 网络</h2>
+      <img src="/assets/126/network-loop.webp" width="960" height="720" alt="" loading="lazy">
     </aside>
     <div id="portal-content">
-      <div id="auth-account-heading"><p class="eyebrow">02 / ACCOUNT</p><h1 id="auth-welcome">欢迎回来</h1><p id="auth-subtitle">登录你的 {{ $title }} 账号</p></div>
+      <div id="auth-account-heading"><h1 id="auth-welcome">欢迎回来</h1><p id="auth-subtitle">登录你的 {{ $title }} 账号</p></div>
       <div id="app"></div>
     </div>
   </div>

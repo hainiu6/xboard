@@ -25,15 +25,15 @@
           <p class="hn-note">登录后可查看价格和购买周期。</p>
         </div>
 
-        <aside class="hn-fit" aria-labelledby="fit-title">
-          <h2 id="fit-title">线路与设备</h2>
-          <dl>
-            <div><dt>使用场景</dt><dd>AI 对话、Agent 长任务、远程协作</dd></div>
-            <div><dt>线路选择</dt><dd>美国、日本、台湾等多区域线路</dd></div>
-            <div><dt>支持设备</dt><dd class="hn-platforms"><span>Windows</span><span>macOS</span><span>iOS</span><span>Android</span></dd></div>
-          </dl>
-        </aside>
+        <div class="hn-art">
+          <img src="/assets/126/network-loop.webp" width="960" height="720" alt="" fetchpriority="high">
+        </div>
       </section>
+      <dl class="hn-fit hn-container" aria-label="线路与设备">
+        <div><dt>使用场景</dt><dd>AI 对话、Agent 长任务、远程协作</dd></div>
+        <div><dt>线路选择</dt><dd>美国、日本、台湾等多区域线路</dd></div>
+        <div><dt>支持设备</dt><dd class="hn-platforms"><span>Windows</span><span>macOS</span><span>iOS</span><span>Android</span></dd></div>
+      </dl>
     </div>
 
     <div class="hn-container">

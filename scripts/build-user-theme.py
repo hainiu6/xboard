@@ -42,6 +42,20 @@ replace_once('redirect:"/node",meta:{isHidden:!1}', 'redirect:"/node",meta:{isHi
 replace_once('title:"购买订阅",icon:"mdi-shopping-outline",order:10,group:{key:"subscribe",label:"订阅"}', 'title:"购买订阅",icon:"mdi-shopping-outline",order:11')
 replace_once('JN={class:"h-15 f-c-c relative"}', 'JN={class:"portal-side-logo h-15 f-c-c relative"}')
 
+replace_once('Qj={class:"cus-scroll-y wh-full flex-col bg-[#f5f6fb] p-1 dark:bg-hex-121212 md:p-4"}',
+    'Qj={class:"portal-page cus-scroll-y wh-full flex-col"}')
+replace_once('Ir("header",{class:"flex items-center bg-white px-4",dark:"bg-dark border-0",',
+    'Ir("header",{class:"portal-toolbar flex items-center px-4",')
+replace_once('vq={class:"mb-1 md:mb-10"}', 'vq={class:"dashboard-grid"}')
+replace_once('Lr(E,{title:e.$t("我的订阅"),class:"mt-1 rounded-md md:mt-5"}',
+    'Lr(E,{title:e.$t("我的订阅"),class:"dashboard-subscription"}')
+replace_once('Lr(E,{title:e.$t("捷径"),class:"mt-5 rounded-md","content-style":"padding: 0"}',
+    'Lr(E,{title:e.$t("捷径"),class:"dashboard-shortcuts","content-style":"padding: 0"}')
+replace_once('zr("div",{key:2,class:"cursor-pointer pt-5 text-center",onClick:t[10]',
+    'zr("button",{key:2,type:"button",class:"dashboard-plan-empty",onClick:t[10]')
+replace_once('wq={class:"text-block mb-4 pt-5 text-xl font-semibold"}',
+    'wq={class:"dashboard-plan-name"}')
+
 orders_bridge = '/*126_ORDERS*/(window.Xboard126&&window.Xboard126.createOrdersPage?window.Xboard126.createOrdersPage({h:Lr,ref:Et,onMounted:Dn,Layout:Zj,api:{get:e=>EN.get(e),post:(e,t)=>EN.post(e,t)},getConfig:()=>_N().appConfig,navigate:e=>qN.push(e),confirm:e=>Promise.resolve(window.confirm(e))}):UK)/*126_END_ORDERS*/'
 if '/*126_ORDERS*/' in source:
     source = re.sub(r'/\*126_ORDERS\*/.*?/\*126_END_ORDERS\*/', lambda _: orders_bridge, source)
