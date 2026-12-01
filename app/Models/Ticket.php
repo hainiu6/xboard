@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
@@ -41,6 +42,16 @@ class Ticket extends Model
 
     const REPLY_STATUS_WAITING = 0;
     const REPLY_STATUS_REPLIED = 1;
+
+    public function scopeOpen(Builder $query): Builder
+    {
+        return $query->where('status', self::STATUS_OPENING);
+    }
+
+    public function scopeAwaitingStaff(Builder $query): Builder
+    {
+        return $query->open()->where('reply_status', self::REPLY_STATUS_WAITING);
+    }
 
     public function user(): BelongsTo
     {

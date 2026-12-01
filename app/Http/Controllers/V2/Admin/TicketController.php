@@ -6,10 +6,17 @@ use App\Http\Controllers\Controller;
 use App\Models\Ticket;
 use App\Services\TicketService;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class TicketController extends Controller
 {
+    public function pendingCount(): JsonResponse
+    {
+        return $this->success(['count' => Ticket::query()->awaitingStaff()->count()])
+            ->header('Cache-Control', 'private, no-store');
+    }
+
     private function applyFiltersAndSorts(Request $request, $builder)
     {
         if ($request->has('filter')) {

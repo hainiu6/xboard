@@ -261,19 +261,34 @@ mailboxUi126=()=>{
     return portal.Mailbox ??= portal.createMailbox({
       h:Lr, ref:Et, onMounted:Dn, onUnmounted:Wn, Layout:Zj,
       api:{get:path=>EN.get(path),post:(path,data)=>EN.post(path,data)},
-      icon:()=>j$("mdi-email-outline",{size:18})()
+      icon:()=>j$("mdi-email-outline",{size:18})(),
+      ticketIcon:()=>j$("mdi-comment-alert-outline",{size:18})()
     });
 },
+ticketPost126=(path,data)=>EN.post(path,data).then(result=>{
+    if(result?.data===true) void mailboxUi126()?.refreshTickets();
+    return result;
+}),
 /*126_END_MAILBOX*/
 '''
 if '/*126_MAILBOX*/' not in source:
     side_logo = 'JN={class:"portal-side-logo h-15 f-c-c relative"}'
     replace_once(side_logo, mailbox_helper + side_logo)
+else:
+    source = re.sub(r'/\*126_MAILBOX\*/.*?/\*126_END_MAILBOX\*/\n', lambda _: mailbox_helper, source, count=1, flags=re.S)
 mailbox_menu_label = 'label:n(l),key:u,path:s(t,a)'
+old_mailbox_menu_label = 'label:u==="Inbox"?()=>Lr("span",{class:"mailbox-menu-label"},[n(l),mailboxUi126()?Lr(mailboxUi126().Badge):null]):n(l),key:u,path:s(t,a)'
+if old_mailbox_menu_label in source:
+    source = source.replace(old_mailbox_menu_label, mailbox_menu_label)
 replace_once(mailbox_menu_label,
-    'label:u==="Inbox"?()=>Lr("span",{class:"mailbox-menu-label"},[n(l),mailboxUi126()?Lr(mailboxUi126().Badge):null]):n(l),key:u,path:s(t,a)')
+    'label:["Inbox","Ticket"].includes(u)?()=>Lr("span",{class:"portal-count-label"},[Lr("span",null,n(l)),mailboxUi126()?Lr(u==="Inbox"?mailboxUi126().Badge:mailboxUi126().TicketBadge):null]):n(l),key:u,path:s(t,a)')
 mailbox_toolbar = '/*126_END_HOME*/Lr($j),Lr(Oj),Lr(xj),Lr(Aj)'
 replace_once(mailbox_toolbar, '/*126_END_HOME*/mailboxUi126()?Lr(mailboxUi126().Toolbar):null,Lr($j),Lr(Oj),Lr(xj),Lr(Aj)')
+for action in ('save', 'reply', 'close', 'withdraw'):
+    replace_once(f'EN.post("/user/ticket/{action}",', f'ticketPost126("/user/ticket/{action}",')
+replace_once('const n=li("div",{class:["h-1.5 w-1.5 rounded-full mr-1.3",1===e.status?"bg-green-500":0===e.reply_status?"bg-blue-500":"bg-red-500"]});return li("div",{class:"flex items-center"},[n,1===e.status?t("已关闭"):0===e.reply_status?t("已回复"):t("待回复")])',
+    'const n=Number(e.status)===1?"closed":Number(e.reply_status)===1?"replied":"pending";return li("span",{class:["portal-ticket-status","is-"+n]},t(n==="closed"?"已关闭":n==="replied"?"已回复":"待回复"))')
+replace_once('Lr(h,{class:"rounded-md",title:e.$t("工单历史")}', 'Lr(h,{class:"portal-ticket-history",title:e.$t("工单历史")}')
 replace_once('class:"portal-home-button"},"返回首页"', 'class:"portal-home-button","aria-label":"返回首页"},"返回首页"')
 inbox_route = '{name:"Inbox",path:"inbox",component:{setup:()=>mailboxUi126()?.Page.setup()??(()=>Lr(Zj,null,{default:()=>"信箱暂时无法使用。"}))},meta:{title:"信箱",icon:"mdi-email-outline",order:1,group:{key:"user",label:"用户"}}}'
 mailbox_module = 'Object.freeze(Object.defineProperty({__proto__:null,default:{name:"mailbox",path:"/",component:()=>Zl(()=>Promise.resolve(qj),void 0),redirect:"/inbox",meta:{isHidden:!1},children:['+inbox_route+']}},Symbol.toStringTag,{value:"Module"}))'
@@ -315,7 +330,13 @@ mailbox_button = (
 )
 admin = admin.replace(user_toolbar, user_toolbar.replace('children:[', 'children:['+mailbox_button))
 digest = hashlib.sha256((root / 'public/assets/126/admin-mailbox.js').read_bytes()).hexdigest()[:12]
-admin = 'import{MailboxComposer,MailboxInbox}from"/assets/126/admin-mailbox.js?v='+digest+'";' + admin
+ticket_icon = 'id:"ticket-management",title:"nav:ticketManagement",label:"",href:"/user/ticket",icon:Q.jsx(wf,{size:18})'
+ticket_actions = 'xT=e=>RL(vT+"/ticket/reply",e),wT=e=>RL(vT+"/ticket/close",{id:e})'
+if admin.count(ticket_icon) != 1 or admin.count(ticket_actions) != 1:
+    raise SystemExit('Cannot locate admin ticket navigation or actions.')
+admin = admin.replace(ticket_icon, ticket_icon.replace('icon:Q.jsx(wf,{size:18})', 'icon:Q.jsx(TicketPendingIcon,{react:H,icon:Q.jsx(wf,{size:18}),load:()=>IL(vT+"/ticket/pendingCount")})'))
+admin = admin.replace(ticket_actions, 'xT=e=>RL(vT+"/ticket/reply",e).then(refreshPendingTickets),wT=e=>RL(vT+"/ticket/close",{id:e}).then(refreshPendingTickets)')
+admin = 'import{MailboxComposer,MailboxInbox,TicketPendingIcon,refreshPendingTickets}from"/assets/126/admin-mailbox.js?v='+digest+'";' + admin
 # Worker and lazy asset URLs still resolve relative to the original admin entry.
 admin = admin.replace('import.meta.url', 'new URL('+json.dumps('/assets/admin/'+entry, ensure_ascii=False, separators=(',', ':'))+',window.location.origin).href')
 output = root / 'public/theme/126-admin'

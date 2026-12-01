@@ -47,18 +47,40 @@
 }
 
 .mailbox-admin-inbox-trigger { position: relative; }
+.admin-count-badge {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  height: 22px;
+  min-width: 22px;
+  padding-inline: 5px;
+  border-radius: 999px;
+  color: white;
+  background: #c7193c;
+  font-size: 12px;
+  font-weight: 760;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.mailbox-admin-inbox-trigger .admin-count-badge { margin-inline-start: 6px; }
+.admin-ticket-icon { position: relative; display: inline-flex; vertical-align: middle; }
+.admin-ticket-icon .admin-count-badge {
+  position: absolute;
+  top: -11px;
+  inset-inline-end: -13px;
+  height: 19px;
+  min-width: 19px;
+  padding-inline: 4px;
+  box-shadow: 0 0 0 2px hsl(var(--background));
+  font-size: 10px;
+}
+#root aside a[aria-current="page"] { box-shadow: inset 3px 0 #4779f0; }
 .mailbox-admin-dot {
   display: inline-block;
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: #ea294c;
-}
-.mailbox-admin-inbox-trigger .mailbox-admin-dot {
-  position: absolute;
-  top: 0;
-  right: 0;
-  box-shadow: 0 0 0 2px white;
+  background: #c7193c;
 }
 .mailbox-admin-inbox { width: min(61rem, calc(100% - 2rem)); }
 .mailbox-admin-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }

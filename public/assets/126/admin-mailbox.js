@@ -68,6 +68,47 @@ export function MailboxComposer({ react, submit, selectedEmail }) {
 
 const adminDate = new Intl.DateTimeFormat('zh-CN', { dateStyle: 'short', timeStyle: 'short' });
 const formatTime = value => value ? adminDate.format(new Date(value)) : '';
+const displayCount = count => count > 99 ? '99+' : String(count);
+
+const ticketChange = 'xboard:ticket-change';
+
+export function refreshPendingTickets(response) {
+  if (response?.data === true) window.dispatchEvent(new Event(ticketChange));
+  return response;
+}
+
+export function TicketPendingIcon({ react, icon, load }) {
+  const h = react.createElement;
+  const [count, setCount] = react.useState(0);
+
+  react.useEffect(() => {
+    let current = 0;
+    async function refresh() {
+      if (document.visibilityState !== 'visible') return;
+      const request = ++current;
+      try {
+        const { data } = await load();
+        if (current === request) setCount(Math.max(0, Number(data?.count) || 0));
+      } catch {
+        // Keep the most recent count if the network is unavailable.
+      }
+    }
+    void refresh();
+    const timer = window.setInterval(refresh, 30000);
+    window.addEventListener(ticketChange, refresh);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      current++;
+      window.clearInterval(timer);
+      window.removeEventListener(ticketChange, refresh);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, [load]);
+
+  return h('span', { className: 'admin-ticket-icon' }, icon, count > 0 ? h('span', {
+    className: 'admin-count-badge', role: 'img', 'aria-label': `${count} 条待处理工单`,
+  }, displayCount(count)) : null);
+}
 
 export function MailboxInbox({ react, get, post }) {
   const h = react.createElement;
@@ -189,7 +230,7 @@ export function MailboxInbox({ react, get, post }) {
       type: 'button', className: 'supplement-admin-trigger mailbox-compose-trigger mailbox-admin-inbox-trigger',
       'aria-label': unread ? `私信信箱，${unread} 条未读回复` : '私信信箱',
       onClick: () => { dialog.current.showModal(); void load(); },
-    }, '私信信箱', unread ? h('span', { className: 'mailbox-admin-dot', 'aria-hidden': true }) : null),
+    }, '私信信箱', unread ? h('span', { className: 'admin-count-badge', 'aria-hidden': true }, displayCount(unread)) : null),
     h('dialog', {
       ref: dialog, className: 'supplement-admin-dialog mailbox-compose mailbox-admin-inbox',
       'aria-labelledby': 'mailbox-admin-title', onCancel: event => { if (locked.current) event.preventDefault(); },

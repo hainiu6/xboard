@@ -12,11 +12,18 @@ use App\Models\User;
 use App\Services\TicketService;
 use App\Utils\Dict;
 use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 use App\Services\Plugin\HookManager;
 use Illuminate\Support\Facades\Log;
 
 class TicketController extends Controller
 {
+    public function openCount(Request $request): JsonResponse
+    {
+        $count = Ticket::query()->open()->where('user_id', $request->user()->id)->count();
+        return $this->success(['count' => $count])->header('Cache-Control', 'private, no-store');
+    }
+
     public function fetch(Request $request)
     {
         if ($request->input('id')) {

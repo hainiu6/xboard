@@ -7,9 +7,11 @@ function messageDate(value) {
   return value && Number.isFinite(date.getTime()) ? dateFormat.format(date) : '';
 }
 
-export function createMailbox({ h, ref, onMounted, onUnmounted, Layout, api, icon }) {
+export function createMailbox({ h, ref, onMounted, onUnmounted, Layout, api, icon, ticketIcon }) {
   const unread = ref(0);
+  const tickets = ref(0);
   let countRequest = 0;
+  let ticketRequest = 0;
 
   async function refreshUnread() {
     const request = ++countRequest;
@@ -21,15 +23,37 @@ export function createMailbox({ h, ref, onMounted, onUnmounted, Layout, api, ico
     }
   }
 
-  const Badge = {
-    setup: () => () => unread.value > 0 ? h('span', { class: 'mailbox-dot', 'aria-hidden': 'true' }) : null,
-  };
+  async function refreshTickets() {
+    const request = ++ticketRequest;
+    try {
+      const { data } = await api.get('/user/ticket/openCount');
+      if (request === ticketRequest) tickets.value = Math.max(0, Number(data?.count) || 0);
+    } catch {
+      // Keep the last count when a background refresh fails.
+    }
+  }
+
+  function countBadge(count, description, hidden) {
+    return count > 0 ? h('span', {
+      class: 'portal-count-badge',
+      role: hidden ? undefined : 'img',
+      'aria-label': hidden ? undefined : description,
+      'aria-hidden': hidden ? 'true' : undefined,
+    }, count > 99 ? '99+' : String(count)) : null;
+  }
+
+  const unreadLabel = () => `${unread.value} 封未读私信`;
+  const ticketLabel = () => `${tickets.value} 条未关闭工单`;
+  const Badge = { setup: () => () => countBadge(unread.value, unreadLabel(), false) };
+  const TicketBadge = { setup: () => () => countBadge(tickets.value, ticketLabel(), false) };
 
   const Toolbar = {
     setup() {
       let timer;
       function resume() {
-        if (document.visibilityState === 'visible') void refreshUnread();
+        if (document.visibilityState !== 'visible') return;
+        void refreshUnread();
+        void refreshTickets();
       }
       onMounted(() => {
         resume();
@@ -40,13 +64,22 @@ export function createMailbox({ h, ref, onMounted, onUnmounted, Layout, api, ico
         window.clearInterval(timer);
         document.removeEventListener('visibilitychange', resume);
         countRequest++;
+        ticketRequest++;
         unread.value = 0;
+        tickets.value = 0;
       });
-      return () => h('a', {
-        class: 'portal-inbox-link', href: '/#/inbox',
-        'aria-label': unread.value ? `信箱，${unread.value} 封未读私信` : '信箱',
-        title: '信箱',
-      }, [icon(), h('span', { class: 'portal-inbox-text' }, '信箱'), h(Badge)]);
+      return () => h('div', { class: 'portal-support-links' }, [
+        h('a', {
+          class: 'portal-inbox-link', href: '/#/inbox',
+          'aria-label': unread.value ? `信箱，${unreadLabel()}` : '信箱',
+          title: '信箱',
+        }, [icon(), h('span', { class: 'portal-inbox-text' }, '信箱'), countBadge(unread.value, unreadLabel(), true)]),
+        h('a', {
+          class: 'portal-inbox-link portal-tickets-link', href: '/#/ticket',
+          'aria-label': tickets.value ? `我的工单，${ticketLabel()}` : '我的工单',
+          title: '我的工单',
+        }, [ticketIcon(), h('span', { class: 'portal-inbox-text' }, '工单'), countBadge(tickets.value, ticketLabel(), true)]),
+      ]);
     },
   };
 
@@ -230,5 +263,5 @@ export function createMailbox({ h, ref, onMounted, onUnmounted, Layout, api, ico
     },
   };
 
-  return { Badge, Toolbar, Page };
+  return { Badge, TicketBadge, Toolbar, Page, refreshTickets };
 }

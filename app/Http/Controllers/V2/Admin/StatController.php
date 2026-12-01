@@ -364,7 +364,7 @@ class StatController extends Controller
         $dayIncomeGrowth = $yesterdayIncome > 0 ? round(($todayIncome - $yesterdayIncome) / $yesterdayIncome * 100, 1) : 0;
 
         // 获取待处理工单和佣金数据
-        $ticketPendingTotal = Ticket::where('status', 0)->count();
+        $ticketPendingTotal = Ticket::query()->awaitingStaff()->count();
         $commissionPendingTotal = Order::where('commission_status', 0)
             ->where('invite_user_id', '!=', NULL)
             ->whereIn('status', [Order::STATUS_COMPLETED])

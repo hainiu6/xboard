@@ -119,7 +119,7 @@ class UserController extends Controller
             Order::where('status', 0)
                 ->where('user_id', $request->user()->id)
                 ->count(),
-            Ticket::where('status', 0)
+            Ticket::query()->open()
                 ->where('user_id', $request->user()->id)
                 ->count(),
             User::where('invite_user_id', $request->user()->id)

@@ -65,6 +65,7 @@ class UserRoute
             $router->post('/ticket/close', [TicketController::class, 'close']);
             $router->post('/ticket/save', [TicketController::class, 'save']);
             $router->get('/ticket/fetch', [TicketController::class, 'fetch']);
+            $router->get('/ticket/openCount', [TicketController::class, 'openCount']);
             $router->post('/ticket/withdraw', [TicketController::class, 'withdraw']);
             // Server
             $router->get('/server/fetch', [ServerController::class, 'fetch']);

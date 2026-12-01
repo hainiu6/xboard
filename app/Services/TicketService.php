@@ -13,7 +13,7 @@ use App\Services\Plugin\HookManager;
 
 class TicketService
 {
-    public function reply($ticket, $message, $userId)
+    public function reply($ticket, $message, $userId, ?bool $fromAdmin = null)
     {
         try {
             DB::beginTransaction();
@@ -22,7 +22,7 @@ class TicketService
                 'ticket_id' => $ticket->id,
                 'message' => $message
             ]);
-            $isAdmin = $userId !== $ticket->user_id;
+            $isAdmin = $fromAdmin ?? ((int) $userId !== (int) $ticket->user_id);
             $ticket->reply_status = $isAdmin
                 ? Ticket::REPLY_STATUS_REPLIED
                 : Ticket::REPLY_STATUS_WAITING;
@@ -44,7 +44,7 @@ class TicketService
         if (!$ticket) {
             throw new ApiException('工单不存在');
         }
-        $ticketMessage = $this->reply($ticket, $message, $userId);
+        $ticketMessage = $this->reply($ticket, $message, $userId, true);
         if (!$ticketMessage) {
             throw new ApiException('工单回复失败');
         }

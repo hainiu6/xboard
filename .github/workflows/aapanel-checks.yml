@@ -45,6 +45,8 @@ jobs:
         run: php tests/notice_pages.php
       - name: Private mailbox delivery and isolation
         run: php tests/mailbox.php
+      - name: Open and pending ticket counts
+        run: php tests/ticket_counts.php
       - name: Versioned admin frontend generation
         run: php tests/admin_frontend.php
       - name: Reusable supplement orders and payment settlement

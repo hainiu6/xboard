@@ -179,6 +179,7 @@ class AdminRoute
                 'prefix' => 'ticket'
             ], function ($router) {
                 $router->any('/fetch', [TicketController::class, 'fetch']);
+                $router->get('/pendingCount', [TicketController::class, 'pendingCount']);
                 $router->post('/reply', [TicketController::class, 'reply']);
                 $router->post('/close', [TicketController::class, 'close']);
             });
