@@ -647,6 +647,7 @@ html.dark .mailbox-error { color: #ff9aaf; }
   .portal-inbox-text { display: none; }
 }
 @media (max-width: 460px) {
+  #app .portal-toolbar .mr-5 { margin-inline-end: 9px !important; }
   #app .portal-home-button { font-size: 0; padding-inline: 6px; min-width: 30px; }
   #app .portal-home-button::after { content: '⌂'; font-size: 19px; line-height: 1; }
   .portal-toolbar .n-breadcrumb-item__link { max-width: 78px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

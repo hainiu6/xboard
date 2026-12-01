@@ -8,8 +8,8 @@ use App\Models\MailboxMessage;
 use Illuminate\Database\Capsule\Manager as Capsule;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Application;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Routing\ResponseFactory;
 use Illuminate\Support\Facades\Facade;
 use Illuminate\Translation\ArrayLoader;
 use Illuminate\Translation\Translator;
@@ -27,9 +27,8 @@ $validator = new Factory(new Translator(new ArrayLoader(), 'en'), $app);
 Request::macro('validate', function (array $rules) use ($validator) {
     return $validator->make($this->all(), $rules)->validate();
 });
-$app->instance(\Illuminate\Contracts\Routing\ResponseFactory::class, new class {
-    public function json($data, $status = 200, $headers = []) { return new JsonResponse($data, $status, $headers); }
-});
+$app->instance(\Illuminate\Contracts\Routing\ResponseFactory::class,
+    (new ReflectionClass(ResponseFactory::class))->newInstanceWithoutConstructor());
 
 $db->schema()->create('v2_user', function (Blueprint $table) {
     $table->increments('id');
