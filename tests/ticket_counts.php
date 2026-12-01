@@ -13,6 +13,7 @@ use Illuminate\Routing\ResponseFactory;
 $app = new Application(dirname(__DIR__));
 $db = new Capsule($app);
 $db->addConnection(['driver' => 'sqlite', 'database' => ':memory:']);
+$db->setAsGlobal();
 $db->bootEloquent();
 $app->instance(\Illuminate\Contracts\Routing\ResponseFactory::class,
     (new ReflectionClass(ResponseFactory::class))->newInstanceWithoutConstructor());
