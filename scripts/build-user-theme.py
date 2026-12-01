@@ -283,7 +283,11 @@ if old_mailbox_menu_label in source:
 replace_once(mailbox_menu_label,
     'label:["Inbox","Ticket"].includes(u)?()=>Lr("span",{class:"portal-count-label"},[Lr("span",null,n(l)),mailboxUi126()?Lr(u==="Inbox"?mailboxUi126().Badge:mailboxUi126().TicketBadge):null]):n(l),key:u,path:s(t,a)')
 mailbox_toolbar = '/*126_END_HOME*/Lr($j),Lr(Oj),Lr(xj),Lr(Aj)'
-replace_once(mailbox_toolbar, '/*126_END_HOME*/mailboxUi126()?Lr(mailboxUi126().Toolbar):null,Lr($j),Lr(Oj),Lr(xj),Lr(Aj)')
+old_mailbox_toolbar = '/*126_END_HOME*/mailboxUi126()?Lr(mailboxUi126().Toolbar):null,Lr($j),Lr(Oj),Lr(xj),Lr(Aj)'
+if old_mailbox_toolbar in source:
+    source = source.replace(old_mailbox_toolbar, mailbox_toolbar)
+replace_once(mailbox_toolbar,
+    '/*126_END_HOME*/mailboxUi126()?Lr(mailboxUi126().Toolbar):null,Lr($j),Lr(Oj),Lr(xj,{class:"portal-fullscreen"}),Lr(Aj)')
 for action in ('save', 'reply', 'close', 'withdraw'):
     replace_once(f'EN.post("/user/ticket/{action}",', f'ticketPost126("/user/ticket/{action}",')
 replace_once('const n=li("div",{class:["h-1.5 w-1.5 rounded-full mr-1.3",1===e.status?"bg-green-500":0===e.reply_status?"bg-blue-500":"bg-red-500"]});return li("div",{class:"flex items-center"},[n,1===e.status?t("已关闭"):0===e.reply_status?t("已回复"):t("待回复")])',
