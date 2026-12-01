@@ -31,3 +31,17 @@
 .supplement-admin-dialog .supplement-admin-error { color: #9d2525; }
 .supplement-admin-products { display: grid; gap: .5rem; max-height: 10rem; overflow: auto; margin-top: 1rem; }
 .supplement-admin-products button { text-align: left; overflow-wrap: anywhere; }
+
+.mailbox-compose-trigger { margin-inline-end: 0; white-space: nowrap; }
+.mailbox-compose fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+.mailbox-compose textarea {
+  display: block;
+  width: 100%;
+  padding: 9px 10px;
+  border: 1px solid #bdccec;
+  border-radius: 8px;
+  background: inherit;
+  color: inherit;
+  font: inherit;
+  resize: vertical;
+}

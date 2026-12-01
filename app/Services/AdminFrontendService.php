@@ -13,12 +13,13 @@ class AdminFrontendService
         $patchPath = resource_path('ui/admin-notice-bridge.json');
         $fieldPath = public_path('assets/126/admin-notice.js');
         $supplementPath = public_path('assets/126/admin-supplement.js');
-        if (!is_file($sourcePath) || !is_file($patchPath) || !is_file($fieldPath) || !is_file($supplementPath)) {
+        $mailboxPath = public_path('assets/126/admin-mailbox.js');
+        if (!is_file($mailboxPath) || !is_file($sourcePath) || !is_file($patchPath) || !is_file($fieldPath) || !is_file($supplementPath)) {
             throw new RuntimeException('公告管理前端文件不完整，请重新更新代码。');
         }
         $key = substr(hash('sha256', hash_file('sha256', $sourcePath)
             . hash_file('sha256', $patchPath) . hash_file('sha256', $fieldPath)
-            . hash_file('sha256', $supplementPath)
+            . hash_file('sha256', $supplementPath) . hash_file('sha256', $mailboxPath)
             . hash_file('sha256', __FILE__)), 0, 20);
         $url = '/theme/126-admin/admin-app.' . $key . '.js';
         $target = public_path(ltrim($url, '/'));
@@ -48,6 +49,14 @@ class AdminFrontendService
         $source = str_replace($orderToolbar, str_replace('children:[', 'children:[Q.jsx(SupplementOrderButton,{react:H,submit:e=>RL(jD+"/order/supplement",e),list:()=>IL(jD+"/order/supplement")}),', $orderToolbar), $source);
         $supplementVersion = substr(hash_file('sha256', $supplementPath), 0, 12);
         $source = 'import{SupplementOrderButton}from"/assets/126/admin-supplement.js?v=' . $supplementVersion . '";' . $source;
+        $userToolbar = 'children:[Q.jsx(u8t,{refetch:t}),Q.jsx(u8e,{placeholder:i("filter.email_search")';
+        if (substr_count($source, $userToolbar) !== 1) {
+            throw new RuntimeException('后台前端已变化，无法定位用户工具栏。');
+        }
+        $mailboxButton = 'Q.jsx(MailboxComposer,{react:H,selectedEmail:a===1?o.rows[0].original.email:"",submit:e=>RL(sT+"/mailbox/send",e)}),';
+        $source = str_replace($userToolbar, str_replace('children:[', 'children:[' . $mailboxButton, $userToolbar), $source);
+        $mailboxVersion = substr(hash_file('sha256', $mailboxPath), 0, 12);
+        $source = 'import{MailboxComposer}from"/assets/126/admin-mailbox.js?v=' . $mailboxVersion . '";' . $source;
         // Moving the entry must not move its original worker/lazy-asset base URL.
         $originalUrl = json_encode('/assets/admin/' . $entry, JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
         $source = str_replace('import.meta.url', 'new URL(' . $originalUrl . ',window.location.origin).href', $source);

@@ -26,7 +26,11 @@ jobs:
       - name: Isolated deployment flow
         run: python3 tests/aapanel_deploy_test.py
       - name: Theme JavaScript syntax
-        run: node --check public/assets/126/portal.js
+        run: |
+          node --check public/assets/126/portal.js
+          node --check public/assets/126/mailbox.js
+          node --check public/assets/126/admin-mailbox.js
+          node --check theme/Xboard/assets/umi.js
       - name: Plan catalog calculation and navigation
         run: node tests/plan_catalog_test.mjs
       - name: Order history, notices and login persistence
@@ -39,6 +43,8 @@ jobs:
         run: php tests/refresh_theme.php
       - name: Notice page migration and visibility
         run: php tests/notice_pages.php
+      - name: Private mailbox delivery and isolation
+        run: php tests/mailbox.php
       - name: Versioned admin frontend generation
         run: php tests/admin_frontend.php
       - name: Reusable supplement orders and payment settlement

@@ -24,7 +24,10 @@ class RequestLog
             }
 
             $action = $this->resolveAction($request->path());
-            $data = collect($request->all())->except(self::SENSITIVE_KEYS)->toArray();
+            $sensitiveKeys = $action === 'mailbox.send'
+                ? [...self::SENSITIVE_KEYS, 'subject', 'body']
+                : self::SENSITIVE_KEYS;
+            $data = collect($request->all())->except($sensitiveKeys)->toArray();
 
             AdminAuditLog::insert([
                 'admin_id' => $admin->id,

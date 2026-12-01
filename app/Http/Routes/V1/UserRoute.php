@@ -6,6 +6,7 @@ use App\Http\Controllers\V1\User\CouponController;
 use App\Http\Controllers\V1\User\GiftCardController;
 use App\Http\Controllers\V1\User\InviteController;
 use App\Http\Controllers\V1\User\KnowledgeController;
+use App\Http\Controllers\V1\User\MailboxController;
 use App\Http\Controllers\V1\User\NoticeController;
 use App\Http\Controllers\V1\User\OrderController;
 use App\Http\Controllers\V1\User\PlanController;
@@ -52,6 +53,10 @@ class UserRoute
             $router->get('/invite/save', [InviteController::class, 'save']);
             $router->get('/invite/fetch', [InviteController::class, 'fetch']);
             $router->get('/invite/details', [InviteController::class, 'details']);
+            // Private mailbox
+            $router->get('/mailbox', [MailboxController::class, 'index']);
+            $router->get('/mailbox/unread', [MailboxController::class, 'unread']);
+            $router->post('/mailbox/{id}/read', [MailboxController::class, 'read'])->where('id', '[1-9][0-9]{0,17}');
             // Notice
             $router->get('/notice/fetch', [NoticeController::class, 'fetch']);
             // Ticket

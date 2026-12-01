@@ -254,6 +254,31 @@ replace_once('const o=Yj,r=$E;return _r(),Rr(vi', 'const o=Yj,r=$E,a='+notice_co
 replace_once('Ir("section",Qj,[to(t.$slots,"default"),e.showFooter?', 'Ir("section",Qj,[a?Lr(a):null,to(t.$slots,"default"),e.showFooter?')
 old_notice = 'M=()=>v(this,null,(function*(){const{data:e}=yield EN.get("/user/notice/fetch");z.value=e;const t=e.find((e=>{var t;return null==(t=e.tags)?void 0:t.includes("弹窗")}));t&&(s.value=!0,c.value=t)}))'
 replace_once(old_notice, 'M=()=>Promise.resolve()/*126_INLINE_NOTICE*/')
+mailbox_helper = '''/*126_MAILBOX*/
+mailboxUi126=()=>{
+    const portal = window.Xboard126;
+    if (!portal?.createMailbox) return null;
+    return portal.Mailbox ??= portal.createMailbox({
+      h:Lr, ref:Et, onMounted:Dn, onUnmounted:Wn, Layout:Zj,
+      api:{get:path=>EN.get(path),post:(path,data)=>EN.post(path,data)},
+      icon:()=>j$("mdi-email-outline",{size:18})()
+    });
+},
+/*126_END_MAILBOX*/
+'''
+if '/*126_MAILBOX*/' not in source:
+    side_logo = 'JN={class:"portal-side-logo h-15 f-c-c relative"}'
+    replace_once(side_logo, mailbox_helper + side_logo)
+mailbox_menu_label = 'label:n(l),key:u,path:s(t,a)'
+replace_once(mailbox_menu_label,
+    'label:u==="Inbox"?()=>Lr("span",{class:"mailbox-menu-label"},[n(l),mailboxUi126()?Lr(mailboxUi126().Badge):null]):n(l),key:u,path:s(t,a)')
+mailbox_toolbar = '/*126_END_HOME*/Lr($j),Lr(Oj),Lr(xj),Lr(Aj)'
+replace_once(mailbox_toolbar, '/*126_END_HOME*/mailboxUi126()?Lr(mailboxUi126().Toolbar):null,Lr($j),Lr(Oj),Lr(xj),Lr(Aj)')
+replace_once('class:"portal-home-button"},"返回首页"', 'class:"portal-home-button","aria-label":"返回首页"},"返回首页"')
+inbox_route = '{name:"Inbox",path:"inbox",component:{setup:()=>mailboxUi126()?.Page.setup()??(()=>Lr(Zj,null,{default:()=>"信箱暂时无法使用。"}))},meta:{title:"信箱",icon:"mdi-email-outline",order:1,group:{key:"user",label:"用户"}}}'
+mailbox_module = 'Object.freeze(Object.defineProperty({__proto__:null,default:{name:"mailbox",path:"/",component:()=>Zl(()=>Promise.resolve(qj),void 0),redirect:"/inbox",meta:{isHidden:!1},children:['+inbox_route+']}},Symbol.toStringTag,{value:"Module"}))'
+module_entry = '"/src/views/ticket/route.ts":fs'
+replace_once(module_entry+',"/src/views/traffic/route.ts":ms', module_entry+',"/src/views/inbox/route.ts":'+mailbox_module+',"/src/views/traffic/route.ts":ms')
 bundle.write_text(source)
 
 # Generate an isolated admin entry; never modify the upstream Git submodule.
@@ -281,6 +306,13 @@ supplement_button = 'Q.jsx(SupplementOrderButton,{react:H,submit:e=>RL(jD+"/orde
 admin = admin.replace(supplement_toolbar, supplement_toolbar.replace('children:[', 'children:['+supplement_button))
 digest = hashlib.sha256((root / 'public/assets/126/admin-supplement.js').read_bytes()).hexdigest()[:12]
 admin = 'import{SupplementOrderButton}from"/assets/126/admin-supplement.js?v='+digest+'";' + admin
+user_toolbar = 'children:[Q.jsx(u8t,{refetch:t}),Q.jsx(u8e,{placeholder:i("filter.email_search")'
+if admin.count(user_toolbar) != 1:
+    raise SystemExit('Cannot locate the admin user toolbar.')
+mailbox_button = 'Q.jsx(MailboxComposer,{react:H,selectedEmail:a===1?o.rows[0].original.email:"",submit:e=>RL(sT+"/mailbox/send",e)}),'
+admin = admin.replace(user_toolbar, user_toolbar.replace('children:[', 'children:['+mailbox_button))
+digest = hashlib.sha256((root / 'public/assets/126/admin-mailbox.js').read_bytes()).hexdigest()[:12]
+admin = 'import{MailboxComposer}from"/assets/126/admin-mailbox.js?v='+digest+'";' + admin
 # Worker and lazy asset URLs still resolve relative to the original admin entry.
 admin = admin.replace('import.meta.url', 'new URL('+json.dumps('/assets/admin/'+entry, ensure_ascii=False, separators=(',', ':'))+',window.location.origin).href')
 output = root / 'public/theme/126-admin'

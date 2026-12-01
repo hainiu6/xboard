@@ -29,12 +29,13 @@ async function syncSurface() {
     // Independent style sheet comes after runtime-injected component styles too.
     try {
       const version = encodeURIComponent(window.settings.version);
-      const [catalog, orders, notices] = await Promise.all([
+      const [catalog, orders, notices, mailbox] = await Promise.all([
         import(`/assets/126/plan-catalog.js?v=${window.settings.catalog_version}&release=${version}`),
         import(`/assets/126/orders.js?v=${window.settings.orders_version}&release=${version}`),
         import(`/assets/126/notices.js?release=${version}`),
+        import(`/assets/126/mailbox.js?v=${window.settings.mailbox_version}`).catch(() => ({})),
       ]);
-      window.Xboard126 = { createPlansPage: catalog.createPlansPage, createOrdersPage: orders.createOrdersPage, createOrderCheckout: orders.createOrderCheckout, createNotice: notices.createNotice };
+      window.Xboard126 = { createPlansPage: catalog.createPlansPage, createOrdersPage: orders.createOrdersPage, createOrderCheckout: orders.createOrderCheckout, createNotice: notices.createNotice, createMailbox: mailbox.createMailbox };
     } catch (error) {
       console.warn('The plan catalog enhancement is unavailable; using the original page.', error);
     }

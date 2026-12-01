@@ -532,3 +532,122 @@ html.dark .orders-page{color:var(--site-ink)}html.dark .orders-panel,html.dark .
 
 html.dark .order-checkout-success { color: #87d8b1; }
 html.dark .order-checkout-error { color: #ff9ca5; }
+
+/* User-center navigation and mailbox share the same surface hierarchy. */
+html[data-surface=portal] .portal-toolbar { border-block-end: 1px solid var(--site-line); }
+#app .portal-side-logo { margin-bottom: 7px; border-bottom: 1px solid var(--site-line); }
+#app .side-menu .n-menu-item-content-header { font-weight: 560; }
+#app .side-menu .n-menu-item-content--selected .n-menu-item-content-header { font-weight: 730; }
+#app .dashboard-grid .n-card-header { border-bottom: 1px solid var(--site-line); }
+#app .dashboard-grid .n-card__content { padding-top: 15px; }
+
+.portal-inbox-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  position: relative;
+  flex-shrink: 0;
+  min-height: 36px;
+  margin-inline-end: 10px;
+  padding: 0 9px;
+  border: 1px solid var(--site-line);
+  border-radius: var(--control-radius);
+  background: var(--site-input);
+  color: var(--site-link);
+  text-decoration: none;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 680;
+}
+.portal-inbox-link:hover { background: var(--site-tint); }
+.mailbox-menu-label, .mailbox-subject { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.mailbox-dot {
+  display: inline-block;
+  flex: 0 0 9px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #e32748;
+}
+.portal-inbox-link .mailbox-dot {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 11px;
+  height: 11px;
+  box-shadow: 0 0 0 2px var(--site-card);
+}
+.mailbox-page { width: 100%; max-width: 1340px; margin: 0 auto 24px; color: var(--site-ink); }
+.mailbox-heading { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-block-end: 18px; }
+.mailbox-heading h1 { margin: 0; font-size: clamp(24px, 3vw, 32px); line-height: 1.25; }
+.mailbox-unread { margin: 4px 0 0; color: #b72943; font-size: 13px; font-weight: 680; }
+html.dark .mailbox-unread { color: #ff9aaf; }
+.mailbox-grid { display: grid; grid-template-columns: minmax(245px, .85fr) minmax(0, 1.4fr); gap: 15px; align-items: start; }
+.mailbox-list, .mailbox-reader {
+  min-width: 0;
+  border: 1px solid var(--site-line);
+  border-radius: var(--site-radius);
+  background: var(--site-card);
+  box-shadow: var(--site-shadow);
+}
+.mailbox-list ul { margin: 0; padding: 0; list-style: none; }
+.mailbox-list li + li { border-top: 1px solid var(--site-line); }
+.mailbox-message {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  min-height: 59px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: var(--control-radius);
+  background: transparent;
+  color: var(--site-ink);
+  text-align: start;
+  cursor: pointer;
+}
+.mailbox-message:hover, .mailbox-message.is-open { background: var(--site-tint); }
+.mailbox-subject strong { font-weight: 660; overflow-wrap: anywhere; }
+.mailbox-message time, .mailbox-meta, .mailbox-placeholder { color: var(--site-muted); font-size: 13px; }
+.mailbox-reader { min-height: 180px; padding: clamp(16px, 3vw, 27px); }
+.mailbox-reader h2 { margin: 0; font-size: 21px; line-height: 1.35; overflow-wrap: anywhere; }
+.mailbox-meta { margin: 7px 0 15px; padding-bottom: 12px; border-bottom: 1px solid var(--site-line); }
+.mailbox-body { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.mailbox-placeholder { margin: 0; }
+.mailbox-list .mailbox-placeholder { padding: 17px; }
+.mailbox-list:has(.mailbox-placeholder):not(:has(.mailbox-pagination)) + .mailbox-reader { display: none; }
+.mailbox-pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  border-top: 1px solid var(--site-line);
+  color: var(--site-muted);
+  font-size: 13px;
+}
+.mailbox-secondary {
+  padding: 6px 10px;
+  border: 1px solid var(--site-line);
+  border-radius: 8px;
+  background: var(--site-input);
+  color: var(--site-link);
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.mailbox-secondary:disabled, .mailbox-message:disabled { opacity: .65; cursor: default; }
+.mailbox-error { margin: 0 0 12px; color: #b72943; }
+html.dark .mailbox-error { color: #ff9aaf; }
+
+@media (max-width: 720px) {
+  .mailbox-grid { grid-template-columns: minmax(0, 1fr); }
+  .mailbox-reader { min-height: 100px; }
+  .portal-inbox-link { min-height: 32px; min-width: 32px; margin-inline-end: 5px; padding: 0 6px; }
+  .portal-inbox-text { display: none; }
+}
+@media (max-width: 460px) {
+  #app .portal-home-button { font-size: 0; padding-inline: 6px; min-width: 30px; }
+  #app .portal-home-button::after { content: '⌂'; font-size: 19px; line-height: 1; }
+  .portal-toolbar .n-breadcrumb-item__link { max-width: 78px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
