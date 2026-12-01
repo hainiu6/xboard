@@ -749,3 +749,136 @@ html.dark .mailbox-error { color: #ff9aaf; }
 @media (max-width: 380px) {
   #app .portal-toolbar .portal-fullscreen { display: none; }
 }
+
+/* Account routes share one content edge and panel rhythm. */
+.portal-page.portal-workspace {
+  --workspace-gutter: clamp(16px, 2.3vw, 34px);
+  --workspace-gap: 18px;
+  --workspace-panel-inset: 22px;
+  padding-block: clamp(16px, 2.3vw, 30px) 30px;
+  padding-inline: max(var(--workspace-gutter), calc((100% - 1320px) / 2));
+  color: var(--site-ink);
+}
+.portal-workspace :is(.portal-workspace-heading, .orders-heading, .mailbox-heading) {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 42px;
+  margin: 0 0 var(--workspace-gap);
+}
+.portal-workspace :is(.portal-workspace-heading, .orders-heading, .mailbox-heading) h1 {
+  margin: 0;
+  font-size: clamp(24px, 2.3vw, 31px);
+  line-height: 1.2;
+  font-weight: 770;
+  letter-spacing: -.025em;
+}
+.portal-workspace :is(.dashboard-grid, .orders-page, .mailbox-page) {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+.portal-workspace :is(.dashboard-grid, .mailbox-grid, .orders-stats) { gap: var(--workspace-gap); }
+.portal-workspace :is(.orders-stats, .portal-notice) { margin-block-end: var(--workspace-gap); }
+.portal-workspace .mailbox-heading > div { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.portal-workspace .mailbox-unread { margin: 0; line-height: 1.35; }
+.portal-workspace :is(.orders-refresh, .mailbox-secondary) {
+  min-height: 38px;
+  padding-inline: 13px;
+  border-radius: var(--control-radius);
+  background: var(--site-card);
+}
+.portal-workspace :is(.orders-refresh, .mailbox-secondary):hover { background: var(--site-tint); }
+
+#app .portal-workspace > .n-card,
+#app .portal-workspace .dashboard-grid > .n-card {
+  min-width: 0;
+  border-radius: var(--site-radius) !important;
+  --n-padding-left: var(--workspace-panel-inset) !important;
+  --n-padding-right: var(--workspace-panel-inset) !important;
+}
+#app .portal-workspace > .n-card {
+  max-width: none;
+  margin: 0 0 var(--workspace-gap);
+}
+#app .portal-workspace > .n-card:last-of-type { margin-block-end: 0; }
+#app .portal-workspace .n-card > .n-card-header {
+  min-height: 57px;
+  padding-block: 14px;
+  border-block-end: 1px solid var(--site-line);
+}
+#app .portal-workspace .n-card-header__main { font-size: 16px; line-height: 1.35; }
+#app .portal-workspace .n-card-header + .n-card__content { padding-top: 16px; }
+#app .portal-workspace[data-page="Knowledge"] .n-card-header + .n-card__content { padding-top: 0; }
+#app .portal-workspace[data-page="Knowledge"] > .n-input-group {
+  width: min(100%, 520px);
+  margin-block-end: var(--workspace-gap);
+}
+#app .portal-workspace[data-page="Knowledge"] .n-list-item { padding-inline: var(--workspace-panel-inset); }
+#app .portal-workspace .n-data-table { --n-td-color-hover: var(--site-input) !important; }
+#app .portal-workspace .n-data-table :is(th, td) { padding: 12px 14px; }
+#app .portal-workspace .n-pagination {
+  --n-item-text-color-active: var(--site-link) !important;
+  --n-item-border-active: 1px solid var(--site-link) !important;
+}
+#app .portal-workspace .n-switch { --n-rail-color-active: var(--site-accent) !important; }
+#app .portal-workspace .n-card :is(input, textarea) { min-width: 0; }
+
+.portal-workspace .orders-toolbar,
+.portal-workspace .orders-row { border-color: var(--site-line); }
+.portal-workspace :is(.orders-columns, .orders-toolbar input) { background: var(--site-input); color: var(--site-muted); }
+.portal-workspace .orders-tabs button:not(.is-active) { color: var(--site-muted); }
+.portal-workspace .orders-row:hover { background: var(--site-input); }
+.portal-workspace .orders-row { min-height: 82px; }
+.portal-workspace .orders-stats span,
+.portal-workspace .orders-pagination { color: var(--site-muted); }
+.portal-workspace .mailbox-reader { padding: var(--workspace-panel-inset); }
+
+.portal-ticket-scroll { max-height: min(52vh, 460px); }
+.portal-ticket-thread { margin-block-end: 16px; }
+.portal-ticket-entry { display: grid; justify-items: start; gap: 5px; margin-block-end: 13px; }
+.portal-ticket-entry.is-own { justify-items: end; }
+.portal-ticket-time { color: var(--site-muted); font-size: 12px; }
+.portal-ticket-message {
+  max-width: 90%;
+  padding: 9px 12px;
+  border: 1px solid var(--site-line);
+  border-radius: 12px 12px 12px 4px;
+  background: var(--site-input);
+  color: var(--site-ink);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.portal-ticket-entry.is-own .portal-ticket-message {
+  border-radius: 12px 12px 4px 12px;
+  background: var(--site-tint);
+}
+.portal-ticket-compose { padding-top: 14px; border-block-start: 1px solid var(--site-line); }
+
+@media (min-width: 1150px) {
+  .portal-workspace:is([data-page="Invite"], [data-page="Profile"]) {
+    display: grid;
+    align-content: start;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--workspace-gap);
+  }
+  .portal-workspace:is([data-page="Invite"], [data-page="Profile"]) > :is(.portal-workspace-heading, .portal-notice),
+  .portal-workspace[data-page="Profile"] > :is(.n-card:nth-child(1 of .n-card), .n-card:nth-child(4 of .n-card)) {
+    grid-column: 1 / -1;
+  }
+  #app .portal-workspace:is([data-page="Invite"], [data-page="Profile"]) > :is(.n-card, .portal-workspace-heading, .portal-notice) {
+    margin: 0;
+  }
+}
+@media (max-width: 680px) {
+  .portal-page.portal-workspace {
+    --workspace-gutter: 12px;
+    --workspace-gap: 14px;
+    --workspace-panel-inset: 15px;
+    padding-block: 14px 22px;
+  }
+  .portal-workspace :is(.portal-workspace-heading, .orders-heading, .mailbox-heading) { min-height: 38px; }
+  #app .portal-workspace .n-data-table :is(th, td) { padding: 10px 12px; }
+  .portal-workspace .orders-stats > div { padding-inline: 10px; }
+  .portal-workspace .orders-stats { gap: 8px; }
+}

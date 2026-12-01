@@ -251,7 +251,22 @@ replace_once('PN(l.auth_data),f.value="",n.push("/")', 'PN(l.auth_data),f.value=
 # The common page layout renders an inline announcement, including on route changes.
 notice_component = 'window.Xboard126&&window.Xboard126.createNotice?(window.Xboard126.Notice||(window.Xboard126.Notice=window.Xboard126.createNotice({h:Lr,ref:Et,onMounted:Dn,onUnmounted:Wn,api:{get:e=>EN.get(e)},getPath:()=>qN.currentRoute.value.path,renderMarkdown:e=>new qV({html:!0,breaks:!0,linkify:!0}).render(e)}))):null'
 replace_once('const o=Yj,r=$E;return _r(),Rr(vi', 'const o=Yj,r=$E,a='+notice_component+';return _r(),Rr(vi')
-replace_once('Ir("section",Qj,[to(t.$slots,"default"),e.showFooter?', 'Ir("section",Qj,[a?Lr(a):null,to(t.$slots,"default"),e.showFooter?')
+notice_slot = 'Ir("section",Qj,[a?Lr(a):null,to(t.$slots,"default"),e.showFooter?'
+workspace_slot = '''Ir("section",workspace?{class:Qj.class+" portal-workspace","data-page":routeName}:Qj,[
+  a?Lr(a):null,
+  ...(workspace&&routeName!=="Order"&&routeName!=="Inbox"?[Ir("div",{class:"portal-workspace-heading"},[
+    Ir("h1",null,t.$t(route.meta.title))
+  ])]:[]),
+  to(t.$slots,"default"),e.showFooter?'''
+replace_once('Ir("section",Qj,[to(t.$slots,"default"),e.showFooter?',
+    notice_slot if workspace_slot not in source else workspace_slot)
+# Limit the workspace to account pages. Purchase and payment pages keep their existing layout.
+workspace_routes = '["dashboard","Knowledge","Order","Invite","Profile","Ticket","TicketDetail","Inbox","Traffic","Node"]'
+replace_once('default:!1}},setup:e=>(t,n)=>{const o=Yj,r=$E,a='+notice_component+';return _r(),Rr(vi',
+    'default:!1}},setup:e=>{const route=Yl(),routeName=route.name,workspace='+workspace_routes+'.includes(routeName);return(t,n)=>{const o=Yj,r=$E,a='+notice_component+';return _r(),Rr(vi')
+replace_once(notice_slot, workspace_slot)
+replace_once('Lr(r,{bottom:20,class:"z-99999"})])])),_:3})}}),Jj=',
+    'Lr(r,{bottom:20,class:"z-99999"})])])),_:3})}}}),Jj=')
 old_notice = 'M=()=>v(this,null,(function*(){const{data:e}=yield EN.get("/user/notice/fetch");z.value=e;const t=e.find((e=>{var t;return null==(t=e.tags)?void 0:t.includes("弹窗")}));t&&(s.value=!0,c.value=t)}))'
 replace_once(old_notice, 'M=()=>Promise.resolve()/*126_INLINE_NOTICE*/')
 mailbox_helper = '''/*126_MAILBOX*/
@@ -293,6 +308,12 @@ for action in ('save', 'reply', 'close', 'withdraw'):
 replace_once('const n=li("div",{class:["h-1.5 w-1.5 rounded-full mr-1.3",1===e.status?"bg-green-500":0===e.reply_status?"bg-blue-500":"bg-red-500"]});return li("div",{class:"flex items-center"},[n,1===e.status?t("已关闭"):0===e.reply_status?t("已回复"):t("待回复")])',
     'const n=Number(e.status)===1?"closed":Number(e.reply_status)===1?"replied":"pending";return li("span",{class:["portal-ticket-status","is-"+n]},t(n==="closed"?"已关闭":n==="replied"?"已回复":"待回复"))')
 replace_once('Lr(h,{class:"rounded-md",title:e.$t("工单历史")}', 'Lr(h,{class:"portal-ticket-history",title:e.$t("工单历史")}')
+replace_once('RY={class:"relative",style:{height:"calc(100% - 70px)"}},EY={class:"mb-2 mt-2 text-sm text-gray-500"},OY={class:"mb-2 inline-block rounded-md bg-gray-50 pb-8 pl-4 pr-4 pt-2"}',
+    'RY={class:"portal-ticket-thread"},EY={class:"portal-ticket-time"},OY={class:"portal-ticket-message"}')
+replace_once('p=i.value)?void 0:p.subject,class:"h-full overflow-hidden"', 'p=i.value)?void 0:p.subject,class:"portal-ticket-conversation"')
+replace_once('class:"absolute right-0 h-full",ref_key:"scrollbarRef"', 'class:"portal-ticket-scroll",ref_key:"scrollbarRef"')
+replace_once('e.is_me?"text-right":"text-left"', 'e.is_me?"portal-ticket-entry is-own":"portal-ticket-entry"')
+replace_once('Lr(u,{size:"large",class:"mt-8"', 'Lr(u,{size:"large",class:"portal-ticket-compose"')
 replace_once('class:"portal-home-button"},"返回首页"', 'class:"portal-home-button","aria-label":"返回首页"},"返回首页"')
 inbox_route = '{name:"Inbox",path:"inbox",component:{setup:()=>mailboxUi126()?.Page.setup()??(()=>Lr(Zj,null,{default:()=>"信箱暂时无法使用。"}))},meta:{title:"信箱",icon:"mdi-email-outline",order:1,group:{key:"user",label:"用户"}}}'
 mailbox_module = 'Object.freeze(Object.defineProperty({__proto__:null,default:{name:"mailbox",path:"/",component:()=>Zl(()=>Promise.resolve(qj),void 0),redirect:"/inbox",meta:{isHidden:!1},children:['+inbox_route+']}},Symbol.toStringTag,{value:"Module"}))'
