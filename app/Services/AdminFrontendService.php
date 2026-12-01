@@ -56,17 +56,18 @@ class AdminFrontendService
         $mailboxButton = 'Q.jsx(MailboxInbox,{react:H,get:e=>IL(sT+"/mailbox"+e),post:(e,n)=>RL(sT+"/mailbox"+e,n)}),'
             . 'Q.jsx(MailboxComposer,{react:H,selectedEmail:a===1?o.rows[0].original.email:"",submit:e=>RL(sT+"/mailbox/send",e)}),';
         $source = str_replace($userToolbar, str_replace('children:[', 'children:[' . $mailboxButton, $userToolbar), $source);
-        $ticketIcon = 'id:"ticket-management",title:"nav:ticketManagement",label:"",href:"/user/ticket",icon:Q.jsx(wf,{size:18})';
+        $ticketToolbar = '},[e]),Q.jsxs(Q.Fragment,{children:[Q.jsx(Lf,{size:"icon",variant:"ghost",className:"rounded-full"';
         $ticketActions = 'xT=e=>RL(vT+"/ticket/reply",e),wT=e=>RL(vT+"/ticket/close",{id:e})';
-        if (substr_count($source, $ticketIcon) !== 1 || substr_count($source, $ticketActions) !== 1) {
-            throw new RuntimeException('后台前端已变化，无法定位工单菜单或操作。');
+        if (substr_count($source, $ticketToolbar) !== 1 || substr_count($source, $ticketActions) !== 1) {
+            throw new RuntimeException('后台前端已变化，无法定位工单工具栏或操作。');
         }
-        $source = str_replace($ticketIcon, str_replace('icon:Q.jsx(wf,{size:18})',
-            'icon:Q.jsx(TicketPendingIcon,{react:H,icon:Q.jsx(wf,{size:18}),load:()=>IL(vT+"/ticket/pendingCount")})', $ticketIcon), $source);
+        $ticketLink = 'Q.jsx(TicketPendingLink,{react:H,Link:jg,icon:Q.jsx(wf,{size:17}),load:loadPendingTickets126}),';
+        $source = str_replace($ticketToolbar, str_replace('children:[', 'children:[' . $ticketLink, $ticketToolbar), $source);
+        $source = 'const loadPendingTickets126=()=>IL(vT+"/ticket/pendingCount");' . $source;
         $source = str_replace($ticketActions,
             'xT=e=>RL(vT+"/ticket/reply",e).then(refreshPendingTickets),wT=e=>RL(vT+"/ticket/close",{id:e}).then(refreshPendingTickets)', $source);
         $mailboxVersion = substr(hash_file('sha256', $mailboxPath), 0, 12);
-        $source = 'import{MailboxComposer,MailboxInbox,TicketPendingIcon,refreshPendingTickets}from"/assets/126/admin-mailbox.js?v=' . $mailboxVersion . '";' . $source;
+        $source = 'import{MailboxComposer,MailboxInbox,TicketPendingLink,refreshPendingTickets}from"/assets/126/admin-mailbox.js?v=' . $mailboxVersion . '";' . $source;
         // Moving the entry must not move its original worker/lazy-asset base URL.
         $originalUrl = json_encode('/assets/admin/' . $entry, JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
         $source = str_replace('import.meta.url', 'new URL(' . $originalUrl . ',window.location.origin).href', $source);

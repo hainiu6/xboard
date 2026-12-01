@@ -77,7 +77,7 @@ export function refreshPendingTickets(response) {
   return response;
 }
 
-export function TicketPendingIcon({ react, icon, load }) {
+export function TicketPendingLink({ react, Link, icon, load }) {
   const h = react.createElement;
   const [count, setCount] = react.useState(0);
 
@@ -105,9 +105,11 @@ export function TicketPendingIcon({ react, icon, load }) {
     };
   }, [load]);
 
-  return h('span', { className: 'admin-ticket-icon' }, icon, count > 0 ? h('span', {
-    className: 'admin-count-badge', role: 'img', 'aria-label': `${count} 条待处理工单`,
-  }, displayCount(count)) : null);
+  if (count === 0) return null;
+  return h(Link, { to: '/user/ticket', className: 'admin-ticket-alert', 'aria-label': `${count} 条待处理工单` },
+    icon, h('span', { className: 'admin-ticket-alert-label' }, '待处理工单'),
+    h('span', { className: 'admin-count-badge', 'aria-hidden': true }, displayCount(count)),
+  );
 }
 
 export function MailboxInbox({ react, get, post }) {

@@ -334,13 +334,15 @@ mailbox_button = (
 )
 admin = admin.replace(user_toolbar, user_toolbar.replace('children:[', 'children:['+mailbox_button))
 digest = hashlib.sha256((root / 'public/assets/126/admin-mailbox.js').read_bytes()).hexdigest()[:12]
-ticket_icon = 'id:"ticket-management",title:"nav:ticketManagement",label:"",href:"/user/ticket",icon:Q.jsx(wf,{size:18})'
+ticket_toolbar = '},[e]),Q.jsxs(Q.Fragment,{children:[Q.jsx(Lf,{size:"icon",variant:"ghost",className:"rounded-full"'
 ticket_actions = 'xT=e=>RL(vT+"/ticket/reply",e),wT=e=>RL(vT+"/ticket/close",{id:e})'
-if admin.count(ticket_icon) != 1 or admin.count(ticket_actions) != 1:
-    raise SystemExit('Cannot locate admin ticket navigation or actions.')
-admin = admin.replace(ticket_icon, ticket_icon.replace('icon:Q.jsx(wf,{size:18})', 'icon:Q.jsx(TicketPendingIcon,{react:H,icon:Q.jsx(wf,{size:18}),load:()=>IL(vT+"/ticket/pendingCount")})'))
+if admin.count(ticket_toolbar) != 1 or admin.count(ticket_actions) != 1:
+    raise SystemExit('Cannot locate admin ticket toolbar or actions.')
+ticket_link = 'Q.jsx(TicketPendingLink,{react:H,Link:jg,icon:Q.jsx(wf,{size:17}),load:loadPendingTickets126}),'
+admin = admin.replace(ticket_toolbar, ticket_toolbar.replace('children:[', 'children:['+ticket_link))
+admin = 'const loadPendingTickets126=()=>IL(vT+"/ticket/pendingCount");' + admin
 admin = admin.replace(ticket_actions, 'xT=e=>RL(vT+"/ticket/reply",e).then(refreshPendingTickets),wT=e=>RL(vT+"/ticket/close",{id:e}).then(refreshPendingTickets)')
-admin = 'import{MailboxComposer,MailboxInbox,TicketPendingIcon,refreshPendingTickets}from"/assets/126/admin-mailbox.js?v='+digest+'";' + admin
+admin = 'import{MailboxComposer,MailboxInbox,TicketPendingLink,refreshPendingTickets}from"/assets/126/admin-mailbox.js?v='+digest+'";' + admin
 # Worker and lazy asset URLs still resolve relative to the original admin entry.
 admin = admin.replace('import.meta.url', 'new URL('+json.dumps('/assets/admin/'+entry, ensure_ascii=False, separators=(',', ':'))+',window.location.origin).href')
 output = root / 'public/theme/126-admin'
