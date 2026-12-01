@@ -57,6 +57,7 @@ class UserRoute
             $router->get('/mailbox', [MailboxController::class, 'index']);
             $router->get('/mailbox/unread', [MailboxController::class, 'unread']);
             $router->post('/mailbox/{id}/read', [MailboxController::class, 'read'])->where('id', '[1-9][0-9]{0,17}');
+            $router->post('/mailbox/{id}/reply', [MailboxController::class, 'reply'])->where('id', '[1-9][0-9]{0,17}')->middleware('throttle:20,1');
             // Notice
             $router->get('/notice/fetch', [NoticeController::class, 'fetch']);
             // Ticket

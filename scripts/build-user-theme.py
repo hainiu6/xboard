@@ -309,10 +309,13 @@ admin = 'import{SupplementOrderButton}from"/assets/126/admin-supplement.js?v='+d
 user_toolbar = 'children:[Q.jsx(u8t,{refetch:t}),Q.jsx(u8e,{placeholder:i("filter.email_search")'
 if admin.count(user_toolbar) != 1:
     raise SystemExit('Cannot locate the admin user toolbar.')
-mailbox_button = 'Q.jsx(MailboxComposer,{react:H,selectedEmail:a===1?o.rows[0].original.email:"",submit:e=>RL(sT+"/mailbox/send",e)}),'
+mailbox_button = (
+    'Q.jsx(MailboxInbox,{react:H,get:e=>IL(sT+"/mailbox"+e),post:(e,n)=>RL(sT+"/mailbox"+e,n)}),'
+    'Q.jsx(MailboxComposer,{react:H,selectedEmail:a===1?o.rows[0].original.email:"",submit:e=>RL(sT+"/mailbox/send",e)}),'
+)
 admin = admin.replace(user_toolbar, user_toolbar.replace('children:[', 'children:['+mailbox_button))
 digest = hashlib.sha256((root / 'public/assets/126/admin-mailbox.js').read_bytes()).hexdigest()[:12]
-admin = 'import{MailboxComposer}from"/assets/126/admin-mailbox.js?v='+digest+'";' + admin
+admin = 'import{MailboxComposer,MailboxInbox}from"/assets/126/admin-mailbox.js?v='+digest+'";' + admin
 # Worker and lazy asset URLs still resolve relative to the original admin entry.
 admin = admin.replace('import.meta.url', 'new URL('+json.dumps('/assets/admin/'+entry, ensure_ascii=False, separators=(',', ':'))+',window.location.origin).href')
 output = root / 'public/theme/126-admin'

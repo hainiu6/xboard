@@ -24,7 +24,7 @@ class RequestLog
             }
 
             $action = $this->resolveAction($request->path());
-            $sensitiveKeys = $action === 'mailbox.send'
+            $sensitiveKeys = in_array($action, ['mailbox.send', 'mailbox.reply'], true)
                 ? [...self::SENSITIVE_KEYS, 'subject', 'body']
                 : self::SENSITIVE_KEYS;
             $data = collect($request->all())->except($sensitiveKeys)->toArray();
@@ -50,6 +50,7 @@ class RequestLog
     {
         // api/v2/{secure_path}/user/update → user.update
         $path = preg_replace('#^api/v[12]/[^/]+/#', '', $path);
+        $path = preg_replace('#^mailbox/[0-9]+/(read|reply)$#', 'mailbox/$1', $path);
         // gift-card/create-template → gift_card.create_template
         $path = str_replace('-', '_', $path);
         // user/update → user.update, server/manage/sort → server_manage.sort

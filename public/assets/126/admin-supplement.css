@@ -45,3 +45,69 @@
   font: inherit;
   resize: vertical;
 }
+
+.mailbox-admin-inbox-trigger { position: relative; }
+.mailbox-admin-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ea294c;
+}
+.mailbox-admin-inbox-trigger .mailbox-admin-dot {
+  position: absolute;
+  top: 0;
+  right: 0;
+  box-shadow: 0 0 0 2px white;
+}
+.mailbox-admin-inbox { width: min(61rem, calc(100% - 2rem)); }
+.mailbox-admin-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.mailbox-admin-actions h2 { margin-inline-end: auto; }
+.mailbox-admin-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 14px;
+  margin-top: 14px;
+}
+.mailbox-admin-list, .mailbox-admin-reader {
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid #dbe4f2;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+.mailbox-admin-list { display: grid; align-content: start; gap: 7px; max-height: 560px; overflow: auto; }
+.mailbox-admin-list > button { display: grid; gap: 3px; text-align: start; }
+.mailbox-admin-list > button[aria-pressed="true"] { background: #edf3ff; border-color: #7dacf7; }
+.mailbox-admin-list .mailbox-admin-dot { margin-inline-start: 7px; }
+.mailbox-admin-list small, .mailbox-admin-list time, .mailbox-admin-reader small { color: #4a5c73; font-size: .8rem; }
+.mailbox-admin-reader h3 { margin: 0; font-size: 1.15rem; font-weight: 700; }
+.mailbox-admin-reader ol {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  max-height: min(350px, 45vh);
+  overflow: auto;
+  overflow-anchor: none;
+  margin: 10px 0;
+  padding: 3px;
+  list-style: none;
+}
+.mailbox-admin-reader li {
+  flex: none;
+  align-self: flex-start;
+  max-width: 90%;
+  padding: 8px 12px;
+  border: 1px solid #dbe4f2;
+  border-radius: 10px 10px 10px 4px;
+  background: #f7f9fc;
+}
+.mailbox-admin-reader li.is-outgoing { align-self: flex-end; border-radius: 10px 10px 4px 10px; background: #edf3ff; }
+.mailbox-admin-reader li p { margin: 3px 0 0; color: inherit; white-space: pre-wrap; }
+.mailbox-admin-reader footer { margin-top: .5rem; }
+
+@media (max-width: 620px) {
+  .mailbox-admin-inbox { padding: .9rem; }
+  .mailbox-admin-grid { grid-template-columns: minmax(0, 1fr); }
+  .mailbox-admin-list { max-height: 185px; }
+}

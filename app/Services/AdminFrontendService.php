@@ -53,10 +53,11 @@ class AdminFrontendService
         if (substr_count($source, $userToolbar) !== 1) {
             throw new RuntimeException('后台前端已变化，无法定位用户工具栏。');
         }
-        $mailboxButton = 'Q.jsx(MailboxComposer,{react:H,selectedEmail:a===1?o.rows[0].original.email:"",submit:e=>RL(sT+"/mailbox/send",e)}),';
+        $mailboxButton = 'Q.jsx(MailboxInbox,{react:H,get:e=>IL(sT+"/mailbox"+e),post:(e,n)=>RL(sT+"/mailbox"+e,n)}),'
+            . 'Q.jsx(MailboxComposer,{react:H,selectedEmail:a===1?o.rows[0].original.email:"",submit:e=>RL(sT+"/mailbox/send",e)}),';
         $source = str_replace($userToolbar, str_replace('children:[', 'children:[' . $mailboxButton, $userToolbar), $source);
         $mailboxVersion = substr(hash_file('sha256', $mailboxPath), 0, 12);
-        $source = 'import{MailboxComposer}from"/assets/126/admin-mailbox.js?v=' . $mailboxVersion . '";' . $source;
+        $source = 'import{MailboxComposer,MailboxInbox}from"/assets/126/admin-mailbox.js?v=' . $mailboxVersion . '";' . $source;
         // Moving the entry must not move its original worker/lazy-asset base URL.
         $originalUrl = json_encode('/assets/admin/' . $entry, JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
         $source = str_replace('import.meta.url', 'new URL(' . $originalUrl . ',window.location.origin).href', $source);

@@ -55,14 +55,21 @@ export function createMailbox({ h, ref, onMounted, onUnmounted, Layout, api, ico
       const messages = ref([]);
       const active = ref(null);
       const reader = ref(null);
+      const history = ref(null);
       const page = ref(1);
       const more = ref(false);
       const busy = ref(false);
+      const sending = ref(false);
+      const draft = ref('');
       const error = ref('');
+      const drafts = new Map();
       let disposed = false;
 
+      const isUnread = message => !message.read_at || message.has_unread_reply;
+
       async function load(target = page.value) {
-        if (busy.value) return;
+        if (busy.value || sending.value) return;
+        const retained = target === page.value ? active.value?.id : null;
         busy.value = true;
         error.value = '';
         try {
@@ -71,31 +78,87 @@ export function createMailbox({ h, ref, onMounted, onUnmounted, Layout, api, ico
           messages.value = data.messages;
           more.value = data.has_more;
           page.value = target;
-          active.value = null;
+          if (!messages.value.some(item => item.id === retained)) active.value = null;
           void refreshUnread();
         } catch {
           error.value = '暂时无法读取信箱，请重试。';
         } finally {
           busy.value = false;
         }
+        const current = retained && messages.value.find(item => item.id === retained);
+        if (current && !disposed && !error.value) await open(current, false);
       }
 
-      async function open(message) {
-        if (busy.value) return;
+      async function open(message, moveFocus = true) {
+        if (busy.value || sending.value) return;
         busy.value = true;
         error.value = '';
         try {
           const { data } = await api.post(`/user/mailbox/${message.id}/read`, {});
           if (disposed) return;
+          draft.value = drafts.get(message.id)?.body ?? '';
           active.value = data;
-          messages.value = messages.value.map(item => item.id === message.id ? { ...item, read_at: data.read_at } : item);
-          if (!message.read_at) unread.value = Math.max(0, unread.value - 1);
+          messages.value = messages.value.map(item => item.id === message.id
+            ? { ...item, read_at: data.read_at, has_unread_reply: false } : item);
           void refreshUnread();
-          requestAnimationFrame(() => reader.value?.focus());
+          requestAnimationFrame(() => {
+            if (moveFocus) reader.value?.focus();
+            if (history.value) history.value.scrollTop = history.value.scrollHeight;
+          });
         } catch {
           error.value = '暂时无法打开这封私信，请重试。';
         } finally {
           busy.value = false;
+        }
+      }
+
+      async function loadEarlier() {
+        if (busy.value || sending.value) return;
+        busy.value = true;
+        error.value = '';
+        try {
+          const thread = active.value;
+          const previousHeight = history.value.scrollHeight;
+          const { data } = await api.post(`/user/mailbox/${thread.id}/read`, { before: thread.messages[0].id });
+          if (!disposed) active.value = { ...thread, messages: [...data.messages, ...thread.messages], has_more: data.has_more };
+          requestAnimationFrame(() => {
+            if (history.value) history.value.scrollTop += history.value.scrollHeight - previousHeight;
+          });
+        } catch {
+          error.value = '无法读取更早的消息，请重试。';
+        } finally {
+          busy.value = false;
+        }
+      }
+
+      async function reply(event) {
+        event.preventDefault();
+        const thread = active.value;
+        const body = draft.value.trim();
+        if (!body || busy.value || sending.value) return;
+        const previous = drafts.get(thread.id);
+        const requestId = previous?.sentBody === body ? previous.id : crypto.randomUUID();
+        drafts.set(thread.id, { body: draft.value, sentBody: body, id: requestId });
+        sending.value = true;
+        error.value = '';
+        try {
+          const { data } = await api.post(`/user/mailbox/${thread.id}/reply`, { body, request_id: requestId });
+          if (disposed) return;
+          if (!thread.messages.some(item => item.id === data.id)) {
+            active.value = { ...thread, messages: [...thread.messages, data] };
+          }
+          drafts.delete(thread.id);
+          draft.value = '';
+          const current = messages.value.find(item => item.id === thread.id);
+          messages.value = [{ ...current, updated_at: data.created_at }, ...messages.value.filter(item => item.id !== thread.id)];
+          requestAnimationFrame(() => {
+            if (history.value) history.value.scrollTop = history.value.scrollHeight;
+          });
+        } catch (failure) {
+          error.value = failure.response?.data?.message || '回复发送失败，请重试。';
+          requestAnimationFrame(() => reader.value?.focus());
+        } finally {
+          sending.value = false;
         }
       }
 
@@ -108,37 +171,58 @@ export function createMailbox({ h, ref, onMounted, onUnmounted, Layout, api, ico
             h('h1', { id: 'mailbox-title' }, '信箱'),
             unread.value > 0 ? h('p', { class: 'mailbox-unread', role: 'status' }, `${unread.value} 封未读私信`) : null,
           ]),
-          h('button', { class: 'mailbox-secondary', type: 'button', disabled: busy.value, onClick: () => load() }, '刷新'),
+          h('button', { class: 'mailbox-secondary', type: 'button', disabled: busy.value || sending.value, onClick: () => load() }, '刷新'),
         ]),
         error.value ? h('p', { class: 'mailbox-error', role: 'alert' }, error.value) : null,
         h('div', { class: 'mailbox-grid' }, [
-          h('section', { class: 'mailbox-list', 'aria-label': '私信列表', 'aria-busy': busy.value }, [
+          h('section', { class: 'mailbox-list', 'aria-label': '私信会话列表', 'aria-busy': busy.value }, [
             messages.value.length ? h('ul', {}, messages.value.map(message => h('li', { key: message.id }, [
               h('button', {
                 type: 'button', class: ['mailbox-message', active.value?.id === message.id && 'is-open'],
-                disabled: busy.value, 'aria-pressed': active.value?.id === message.id,
+                disabled: busy.value || sending.value, 'aria-pressed': active.value?.id === message.id,
                 onClick: () => open(message),
               }, [
                 h('span', { class: 'mailbox-subject' }, [
-                  !message.read_at ? h('span', { class: 'mailbox-dot', role: 'img', 'aria-label': '未读' }) : null,
+                  isUnread(message) ? h('span', { class: 'mailbox-dot', role: 'img', 'aria-label': '未读' }) : null,
                   h('strong', {}, message.subject),
                 ]),
-                h('time', { datetime: message.created_at }, messageDate(message.created_at)),
+                h('time', { datetime: message.updated_at || message.created_at }, messageDate(message.updated_at || message.created_at)),
               ]),
             ]))) : h('p', { class: 'mailbox-placeholder' }, busy.value ? '正在读取私信…' : error.value ? '点击刷新重试。' : '暂时没有私信。'),
             page.value > 1 || more.value ? h('footer', { class: 'mailbox-pagination' }, [
-              h('button', { class: 'mailbox-secondary', type: 'button', disabled: busy.value || page.value <= 1, onClick: () => load(page.value - 1) }, '上一页'),
+              h('button', { class: 'mailbox-secondary', type: 'button', disabled: busy.value || sending.value || page.value <= 1, onClick: () => load(page.value - 1) }, '上一页'),
               h('span', {}, `第 ${page.value} 页`),
-              h('button', { class: 'mailbox-secondary', type: 'button', disabled: busy.value || !more.value, onClick: () => load(page.value + 1) }, '下一页'),
+              h('button', { class: 'mailbox-secondary', type: 'button', disabled: busy.value || sending.value || !more.value, onClick: () => load(page.value + 1) }, '下一页'),
             ]) : null,
           ]),
-          h('article', { class: 'mailbox-reader', ref: reader, tabindex: -1, 'aria-label': '私信正文' },
+          h('article', { class: 'mailbox-reader', ref: reader, tabindex: -1, 'aria-label': '私信会话' },
             active.value ? [
               h('h2', {}, active.value.subject),
-              h('p', { class: 'mailbox-meta' }, [
-                '管理员 · ', h('time', { datetime: active.value.created_at }, messageDate(active.value.created_at)),
+              active.value.has_more ? h('button', {
+                type: 'button', class: 'mailbox-secondary mailbox-earlier', disabled: busy.value || sending.value, onClick: loadEarlier,
+              }, '查看更早消息') : null,
+              h('ol', { class: 'mailbox-messages', ref: history, tabindex: 0, 'aria-label': '消息记录', 'aria-live': 'polite' }, active.value.messages.map(message =>
+                h('li', { key: message.id, class: ['mailbox-bubble', message.from_user && 'is-outgoing'] }, [
+                  h('p', { class: 'mailbox-meta' }, [
+                    message.from_user ? '我 · ' : '管理员 · ',
+                    h('time', { datetime: message.created_at }, messageDate(message.created_at)),
+                  ]),
+                  h('p', { class: 'mailbox-body' }, message.body),
+                ])
+              )),
+              h('form', { class: 'mailbox-reply', onSubmit: reply }, [
+                h('label', { for: 'mailbox-reply-input' }, '回复私信'),
+                h('textarea', {
+                  id: 'mailbox-reply-input', rows: 3, maxlength: 6000, required: true, value: draft.value,
+                  disabled: sending.value, placeholder: '输入你想回复的内容',
+                  onInput: event => {
+                    draft.value = event.target.value;
+                    drafts.set(active.value.id, { ...drafts.get(active.value.id), body: draft.value });
+                  },
+                }),
+                h('button', { type: 'submit', class: 'mailbox-send', disabled: busy.value || sending.value || !draft.value.trim() },
+                  sending.value ? '发送中…' : '发送回复'),
               ]),
-              h('p', { class: 'mailbox-body' }, active.value.body),
             ] : h('p', { class: 'mailbox-placeholder' }, messages.value.length ? '选择一封私信查看内容。' : '')
           ),
         ]),
