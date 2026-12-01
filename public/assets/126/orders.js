@@ -64,7 +64,7 @@ export function createOrdersPage({ h, ref, onMounted, Layout, api, getConfig, na
         const pages = Math.max(1, Math.ceil(filtered.length / 10));
         const current = Math.min(page.value, pages);
         return h(Layout, {}, { default: () => [h('section', { class: 'orders-page', 'aria-labelledby': 'orders-title' }, [
-          h('header', { class: 'orders-heading' }, [h('div', {}, [h('h1', { id: 'orders-title' }, '我的订单'), h('p', {}, '查看订阅记录，继续付款或管理待支付订单。')]), h('button', { type: 'button', class: 'orders-refresh', disabled: loading.value || Boolean(busy.value), onClick: load }, loading.value ? '刷新中…' : '刷新订单')]),
+          h('header', { class: 'orders-heading' }, [h('h1', { id: 'orders-title' }, '我的订单'), h('button', { type: 'button', class: 'orders-refresh', disabled: loading.value || Boolean(busy.value), onClick: load }, loading.value ? '刷新中…' : '刷新订单')]),
           h('div', { class: 'orders-stats' }, [['全部订单', orders.value.length], ['待支付', orders.value.filter(item => Number(item.status) === 0).length], ['已完成', orders.value.filter(item => [3, 4].includes(Number(item.status))).length]].map(([label, count]) => h('div', {}, [h('span', {}, label), h('strong', {}, String(count))]))),
           h('div', { class: 'orders-panel' }, [h('div', { class: 'orders-toolbar' }, [h('div', { class: 'orders-tabs', role: 'group', 'aria-label': '订单状态筛选' }, [['all', '全部'], ['pending', '待支付'], ['processing', '开通中'], ['paid', '已完成'], ['cancelled', '已取消']].map(([value, label]) => h('button', { type: 'button', class: filter.value === value && 'is-active', 'aria-pressed': filter.value === value, onClick: () => { filter.value = value; page.value = 1; } }, label))), h('input', { type: 'search', value: search.value, placeholder: '搜索订单号或套餐', 'aria-label': '搜索订单号或套餐', onInput: event => { search.value = event.target.value; page.value = 1; } })]),
             error.value ? h('div', { class: 'orders-error', role: 'alert' }, [h('span', {}, error.value), h('button', { type: 'button', onClick: load }, '重试')]) : null,
@@ -199,7 +199,10 @@ export function createOrderCheckout({ h, ref, onMounted, onUnmounted, Layout, QR
       tradeNo ? h('p', { class: 'order-checkout-trade' }, orderPeriod(record.value.period) + ' · ' + orderStatus(status())[0]) : null,
       tradeNo ? [['优惠抵扣', record.value.discount_amount], ['余额抵扣', record.value.balance_amount], ['旧订阅折抵', record.value.surplus_amount]]
         .filter(([, value]) => Number(value) > 0).map(([label, value]) => h('p', { class: 'order-checkout-trade' }, label + ' −' + price(value))) : null,
-      h('strong', { class: 'order-checkout-price' }, price(record.value.amount ?? record.value.total_amount)),
+      h('div', { class: 'order-checkout-amount' }, [
+        h('span', {}, '订单金额'),
+        h('strong', { class: 'order-checkout-price' }, price(record.value.amount ?? record.value.total_amount)),
+      ]),
       productCode ? h('button', { class: 'order-checkout-pay', disabled: busy.value, onClick: submit }, busy.value ? '正在处理…' : status() === 3 ? '查看已支付订单' : record.value.trade_no ? '继续付款' : '下单付款') : null,
       tradeNo && status() === 3 ? h('p', { class: 'order-checkout-success', role: 'status' }, '付款成功') : null,
       tradeNo && status() === 1 ? h('p', { role: 'status' }, '付款已收到，正在开通订阅。') : null,
