@@ -63,6 +63,14 @@ Route::get('/', function (Request $request) {
             'logo' => admin_setting('logo'),
             'theme_config' => $themeService->getConfig($theme)
         ];
+        if ($theme === 'Xboard') {
+            $renderParams['homeLinks'] = array_filter([
+                'terms' => admin_setting('tos_url'),
+                'privacy' => admin_setting('app_privacy_policy_url'),
+            ], static fn ($url) => is_string($url)
+                && filter_var($url, FILTER_VALIDATE_URL) !== false
+                && in_array(strtolower((string) parse_url($url, PHP_URL_SCHEME)), ['http', 'https'], true));
+        }
         return view('theme::' . $theme . '.dashboard', $renderParams);
     } catch (Exception $e) {
         Log::error('Theme rendering failed', [

@@ -232,8 +232,9 @@ anonymous_guard = 'UN.includes(o.path)?i():i({path:"/login"})'
 supplement_guard = r'UN.includes(o.path)?i():i({path:"/login",query:/^\/(?:supplement\/[a-f0-9]{32}|order\/SUP[a-f0-9]{29})$/.test(o.path)?{redirect:o.path}:{}})'
 purchase_guard = supplement_guard.replace('(?:supplement', '(?:plan|supplement')
 detail_guard = purchase_guard.replace(r'order\/SUP[a-f0-9]{29}', r'order\/[a-zA-Z0-9_-]{1,36}')
-previous_guard = next((guard for guard in [purchase_guard, supplement_guard, anonymous_guard] if guard in source), anonymous_guard)
-replace_once(previous_guard, detail_guard)
+home_guard = detail_guard.replace('(?:plan|', '(?:plan|knowledge|ticket|')
+previous_guard = next((guard for guard in [detail_guard, purchase_guard, supplement_guard, anonymous_guard] if guard in source), anonymous_guard)
+replace_once(previous_guard, home_guard)
 guard_start = 'e.beforeEach(((o,r,i)=>v(this,null,(function*(){var r,a;dd().value?'
 legacy_checkout = 'if(o.path==="/plan"&&typeof o.query.trade_no==="string"&&/^[a-zA-Z0-9_-]{1,36}$/.test(o.query.trade_no))return i({path:"/order/"+o.query.trade_no,replace:!0});'
 replace_once(guard_start, guard_start.replace('dd().value?', legacy_checkout+'dd().value?'))
@@ -246,10 +247,17 @@ replace_once('R.value[1]&&R.value[1]>0||R.value[0]&&R.value[0]>0?(_r(),zr("div",
 reset_order_gate = 'const o=null==(e=yield MN())?void 0:e.data,r=null==o?void 0:o.find((e=>e.status===ZV.PENDING));if(r){if(!(yield window.$dialog.confirm({title:t("注意"),type:"info",content:t("你还有未完成的订单，购买前需要先进行取消，确定取消先前的订单吗？"),positiveText:t("确认取消"),negativeText:t("返回我的订单"),showIcon:!1})))return void qN.push("order");{const e=r.trade_no;if(!(yield FN(e)))return}}'
 replace_once(reset_order_gate, '/*126_RESET_TRAFFIC_ORDER*/')
 
-# Keep the purchase destination when a visitor switches between signing in and signing up.
-replace_once('to:"/register",class:"text-gray-500"', 'to:{path:"/register",query:qN.currentRoute.value.query.redirect==="/plan"?{redirect:"/plan"}:{}},class:"text-gray-500"')
-replace_once('key:1,to:"/login",class:"text-gray-500"', 'key:1,to:{path:"/login",query:qN.currentRoute.value.query.redirect==="/plan"?{redirect:"/plan"}:{}},class:"text-gray-500"')
-replace_once('PN(l.auth_data),f.value="",n.push("/")', 'PN(l.auth_data),f.value="",n.push(qN.currentRoute.value.query.redirect==="/plan"?"/plan":"/")')
+# Keep homepage destinations when a visitor switches between signing in and signing up.
+auth_redirect = 'qN.currentRoute.value.query.redirect'
+auth_home_destination = '["/plan","/knowledge","/ticket"].includes('+auth_redirect+')'
+for prefix, path in [('', '/register'), ('key:1,', '/login')]:
+    original = prefix+'to:"'+path+'",class:"text-gray-500"'
+    previous = prefix+'to:{path:"'+path+'",query:'+auth_redirect+'==="/plan"?{redirect:"/plan"}:{}},class:"text-gray-500"'
+    replacement = prefix+'to:{path:"'+path+'",query:'+auth_home_destination+'?{redirect:'+auth_redirect+'}:{}},class:"text-gray-500"'
+    replace_once(previous if previous in source else original, replacement)
+register_auth = 'PN(l.auth_data),f.value="",n.push('
+replace_once(register_auth+(auth_redirect+'==="/plan"?"/plan":"/")' if register_auth+auth_redirect in source else '"/")'),
+    register_auth+auth_home_destination+'?'+auth_redirect+':"/")')
 
 
 # The common page layout renders an inline announcement, including on route changes.
