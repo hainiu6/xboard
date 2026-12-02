@@ -42,6 +42,9 @@ replace_once('redirect:"/node",meta:{isHidden:!1}', 'redirect:"/node",meta:{isHi
 replace_once('title:"购买订阅",icon:"mdi-shopping-outline",order:10,group:{key:"subscribe",label:"订阅"}', 'title:"购买订阅",icon:"mdi-shopping-outline",order:11')
 replace_once('JN={class:"h-15 f-c-c relative"}', 'JN={class:"portal-side-logo h-15 f-c-c relative"}')
 replace_once('zr("div",JN,[It(t).logo?', 'zr("div",{...JN,style:G({height:It(K$).height+"px"})},[It(t).logo?')
+menu_toggle = 'Rr(i,{size:"20","cursor-pointer":"",onClick:It(t).switchCollapsed},{default:hn((()=>[It(t).collapsed?(_r(),Rr(o,{key:0})):(_r(),Rr(r,{key:1}))])),_:1},8,["onClick"])'
+replace_once(menu_toggle,
+    'Rr("button",{type:"button",class:"portal-menu-toggle","aria-label":"侧边菜单","aria-expanded":!It(t).collapsed,onClick:It(t).switchCollapsed},[Lr(i,{size:18,"aria-hidden":"true"},{default:()=>[It(t).collapsed?Lr(o):Lr(r)]})],8,["aria-expanded","onClick"])')
 
 replace_once('Qj={class:"cus-scroll-y wh-full flex-col bg-[#f5f6fb] p-1 dark:bg-hex-121212 md:p-4"}',
     'Qj={class:"portal-page cus-scroll-y wh-full flex-col"}')

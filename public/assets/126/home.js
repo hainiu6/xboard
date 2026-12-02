@@ -25,10 +25,12 @@ devices.addEventListener('keydown', event => {
 
 devices.querySelector('.hn-device-list').hidden = true;
 controls.hidden = false;
+selectDevice(buttons[0]);
 
 // Use the same geographic projection as the Natural Earth land map.
 const mapCanvas = document.querySelector('.hn-map canvas');
 const regionPicker = document.querySelector('.hn-regions');
+const regionLabel = document.querySelector('.hn-network-selection');
 const regions = { us: [-122, 38], jp: [140, 36], tw: [121, 24] };
 const mapContext = mapCanvas.getContext('2d');
 
@@ -40,7 +42,7 @@ function drawRoutes(selected) {
     const x = (longitude + 180) * width / 360;
     const y = (83 - latitude) * height / 140;
     const active = region === selected;
-    mapContext.strokeStyle = active ? '#1561cb' : '#83b3bd';
+    mapContext.strokeStyle = active ? '#3055d3' : '#779bcc';
     mapContext.lineWidth = active ? 6 : 3;
     mapContext.setLineDash(active ? [] : [6, 8]);
     mapContext.beginPath();
@@ -49,7 +51,7 @@ function drawRoutes(selected) {
     mapContext.stroke();
     mapContext.beginPath();
     mapContext.arc(x, y, active ? 16 : 8, 0, Math.PI * 2);
-    mapContext.fillStyle = active ? '#1561cb' : '#568392';
+    mapContext.fillStyle = active ? '#3055d3' : '#6686b6';
     mapContext.fill();
     if (active) {
       mapContext.beginPath();
@@ -58,12 +60,12 @@ function drawRoutes(selected) {
       mapContext.fill();
     }
   }
-
 }
 
 if (mapContext) {
   document.querySelector('.hn-map-origin').hidden = false;
   drawRoutes('jp');
+  if (regionLabel) regionLabel.hidden = false;
   regionPicker.hidden = false;
   regionPicker.addEventListener('click', event => {
     const choice = event.target.closest('button[data-region]');
@@ -71,6 +73,7 @@ if (mapContext) {
     for (const button of regionPicker.querySelectorAll('button')) {
       button.setAttribute('aria-pressed', String(button === choice));
     }
+    if (regionLabel) regionLabel.textContent = `设备端 → ${choice.textContent.trim()}`;
     drawRoutes(choice.dataset.region);
   });
 }
