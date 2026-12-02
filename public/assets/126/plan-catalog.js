@@ -221,8 +221,10 @@ export function createPlansPage({ h, ref, onMounted, onUnmounted, Layout, QRCode
         return h('article', { class: ['purchase-card', active && 'is-selected'], key: plan.id }, [
           h('button', { type: 'button', class: 'purchase-card-title', 'aria-label': `选择${plan.name}`, 'aria-pressed': Boolean(active), disabled: !preferred || busy.value || hasOrder() || completed.value, onClick: () => choose(plan, preferred.key) }, [h('span', { class: ['purchase-card-radio', active && 'is-checked'], 'aria-hidden': 'true' }, active ? '✓' : ''), h('h2', {}, String(plan.name || '订阅套餐')), presentation.recommended ? h('span', { class: 'purchase-recommended' }, '推荐') : null]),
           h('p', { class: 'purchase-card-subtitle' }, presentation.subtitle),
-          h('div', { class: 'purchase-price' }, preferred ? [h('span', { class: 'purchase-currency' }, symbol()), h('strong', {}, money(preferred.monthlyCents ?? preferred.cents)), h('span', {}, preferred.months ? '元/月' : '元/次')] : [h('span', { class: 'purchase-unavailable' }, '暂不提供此周期')]),
-          !preferred ? h('p', { class: 'purchase-price-caption' }, '可选择下方其他购买周期') : null,
+          h('div', { class: 'purchase-price-block' }, [
+            h('div', { class: 'purchase-price' }, preferred ? [h('span', { class: 'purchase-currency' }, symbol()), h('strong', {}, money(preferred.monthlyCents ?? preferred.cents)), h('span', {}, preferred.months ? '元/月' : '元/次')] : [h('span', { class: 'purchase-unavailable' }, '暂不提供此周期')]),
+            !preferred ? h('p', { class: 'purchase-price-caption' }, '可选择下方其他购买周期') : null,
+          ]),
           h('ul', { class: 'purchase-features' }, displayFeatures(plan).map(feature => h('li', { class: !feature.supported && 'is-unsupported' }, [h('span', { class: 'purchase-check', 'aria-hidden': 'true' }, feature.supported ? '✓' : '−'), h('span', {}, feature.text)]))),
           h('div', { class: 'purchase-periods', role: 'group', 'aria-label': `${plan.name} 购买周期` }, options.map(option => {
             const checked = active && option.key === selected.value.option.key;
@@ -235,7 +237,10 @@ export function createPlansPage({ h, ref, onMounted, onUnmounted, Layout, QRCode
         ]);
       };
       return () => h(Layout, { 'show-footer': false }, { default: () => [h('section', { class: 'purchase-page', 'aria-labelledby': 'purchase-title' }, [
-        h('header', { class: 'purchase-heading' }, [h('h1', { id: 'purchase-title' }, '你的购买，将帮助一名贫困学生重返校园')]),
+        h('header', { class: 'purchase-heading' }, [
+          h('span', { class: 'purchase-heading-mark', 'aria-hidden': 'true' }, '♡'),
+          h('h1', { id: 'purchase-title' }, '你的购买，将帮助一名贫困学生重返校园'),
+        ]),
         loading.value ? h('div', { class: 'purchase-state', role: 'status' }, '正在加载套餐…') : error.value ? h('div', { class: 'purchase-state', role: 'alert' }, [h('p', {}, error.value), h('button', { type: 'button', onClick: load }, '重新加载')]) : h('div', { class: 'purchase-grid' }, plans.value.map(renderCard).filter(Boolean)),
         !loading.value && !error.value && !plans.value.length ? h('div', { class: 'purchase-state' }, '暂无可购买套餐，请稍后再来。') : null,
         !loading.value && !error.value ? h('div', { class: 'purchase-settings' }, [
@@ -301,7 +306,25 @@ export function createPlansPage({ h, ref, onMounted, onUnmounted, Layout, QRCode
           h('button', { type: 'button', disabled: busy.value, onClick: continueShopping }, '继续选购'),
         ]) : null,
         completed.value ? h('div', { class: 'purchase-success', role: 'status' }, '付款成功，订阅正在开通。你可以返回用户中心查看最新状态。') : null,
-        h('div', { class: 'purchase-checkout', 'aria-label': '当前订单汇总' }, [h('div', { class: 'purchase-summary', 'aria-live': 'polite' }, selected.value ? [h('small', {}, completed.value ? '支付成功' : '当前选择'), h('strong', {}, `${selected.value.plan.name} · ${selected.value.option.label}方案`), selected.value.option.saving > 0 ? h('span', { class: 'purchase-saving' }, `较月付累计节省 ${price(selected.value.option.saving)}`) : null] : [h('small', {}, '开始你的订阅'), h('strong', {}, '请选择套餐和购买周期')]), h('div', { class: 'purchase-checkout-action' }, [h('div', { class: 'purchase-total' }, [h('small', {}, hasOrder() ? '应付金额' : '预计应付'), h('strong', {}, selected.value ? price(total(), true) : '—')]), h('button', { type: 'button', disabled: !selected.value || busy.value || couponBusy.value || loading.value || orderUnavailable.value || Boolean(error.value) || (!chosenMethod() && payable() > 0), onClick: pay }, [completed.value ? '查看我的订阅' : busy.value ? '正在发起付款…' : '立即付款', h('span', { 'aria-hidden': 'true' }, '→')])])]),
+        h('div', { class: 'purchase-checkout', role: 'region', 'aria-label': '当前订单汇总' }, [
+          h('div', { class: 'purchase-checkout-inner' }, [
+            h('div', { class: 'purchase-summary', 'aria-live': 'polite' }, selected.value ? [
+              completed.value ? h('small', {}, '支付成功') : null,
+              h('strong', {}, `${selected.value.plan.name} · ${selected.value.option.label}方案`),
+              selected.value.option.saving > 0 ? h('span', { class: 'purchase-saving' }, `较月付累计节省 ${price(selected.value.option.saving)}`) : null,
+            ] : [h('strong', {}, '请选择套餐和购买周期')]),
+            h('div', { class: 'purchase-checkout-action' }, [
+              h('div', { class: 'purchase-total' }, [
+                h('small', {}, hasOrder() ? '应付金额' : '预计应付'),
+                h('strong', {}, selected.value ? price(total(), true) : '—'),
+              ]),
+              h('button', { type: 'button', disabled: !selected.value || busy.value || couponBusy.value || loading.value || orderUnavailable.value || Boolean(error.value) || (!chosenMethod() && payable() > 0), onClick: pay }, [
+                completed.value ? '查看我的订阅' : busy.value ? '正在发起付款…' : '立即付款',
+                h('span', { 'aria-hidden': 'true' }, '→'),
+              ]),
+            ]),
+          ]),
+        ]),
         qrValue.value ? h(Modal, { show: true, 'onUpdate:show': value => { if (!value) { qrValue.value = ''; stopPolling(); } } }, { default: () => h('section', { class: 'purchase-qr', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'purchase-qr-title' }, [h('h2', { id: 'purchase-qr-title' }, '扫码付款'), h('p', {}, `${chosenMethod()?.name || ''} · ${price(total())}`), h(QRCode, { value: qrValue.value, size: 240 }), h('p', {}, '付款完成后会自动更新状态。'), h('button', { type: 'button', onClick: checkPayment }, '检查支付结果'), h('button', { type: 'button', onClick: () => { qrValue.value = ''; stopPolling(); } }, '关闭二维码')]) }) : null,
       ])] });
     },

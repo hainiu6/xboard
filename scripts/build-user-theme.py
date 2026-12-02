@@ -41,6 +41,7 @@ replace_once('function PN(e){sd.set("access_token",e,21600)}', 'function PN(e){s
 replace_once('redirect:"/node",meta:{isHidden:!1}', 'redirect:"/node",meta:{isHidden:!0}')
 replace_once('title:"购买订阅",icon:"mdi-shopping-outline",order:10,group:{key:"subscribe",label:"订阅"}', 'title:"购买订阅",icon:"mdi-shopping-outline",order:11')
 replace_once('JN={class:"h-15 f-c-c relative"}', 'JN={class:"portal-side-logo h-15 f-c-c relative"}')
+replace_once('zr("div",JN,[It(t).logo?', 'zr("div",{...JN,style:G({height:It(K$).height+"px"})},[It(t).logo?')
 
 replace_once('Qj={class:"cus-scroll-y wh-full flex-col bg-[#f5f6fb] p-1 dark:bg-hex-121212 md:p-4"}',
     'Qj={class:"portal-page cus-scroll-y wh-full flex-col"}')
