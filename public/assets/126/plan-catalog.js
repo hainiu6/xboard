@@ -92,6 +92,7 @@ export function createPlansPage({ h, ref, onMounted, onUnmounted, Layout, QRCode
       const couponInput = ref(''), coupon = ref(null), couponBusy = ref(false), couponError = ref('');
       const paymentError = ref(''), order = ref(null), qrValue = ref(''), completed = ref(false);
       const orderUnavailable = ref(false);
+      const settingsPanel = ref(null);
       let checkoutAttempt;
       let checkoutVersion = 0;
       let timer;
@@ -100,6 +101,10 @@ export function createPlansPage({ h, ref, onMounted, onUnmounted, Layout, QRCode
       const chosenMethod = () => methods.value.find(item => String(item.id) === String(methodId.value));
       const selectionKey = () => selected.value ? `${selected.value.plan.id}:${selected.value.option.key}:${couponInput.value.trim()}` : '';
       const hasOrder = () => Boolean(order.value?.trade_no);
+      const revealSettings = () => {
+        settingsPanel.value?.focus({ preventScroll: true });
+        settingsPanel.value?.scrollIntoView({ block: 'start' });
+      };
       const stopPolling = () => { if (timer) clearInterval(timer); timer = undefined; };
       onUnmounted(() => { checkoutVersion++; stopPolling(); });
       const estimate = () => {
@@ -243,7 +248,10 @@ export function createPlansPage({ h, ref, onMounted, onUnmounted, Layout, QRCode
         ]),
         loading.value ? h('div', { class: 'purchase-state', role: 'status' }, '正在加载套餐…') : error.value ? h('div', { class: 'purchase-state', role: 'alert' }, [h('p', {}, error.value), h('button', { type: 'button', onClick: load }, '重新加载')]) : h('div', { class: 'purchase-grid' }, plans.value.map(renderCard).filter(Boolean)),
         !loading.value && !error.value && !plans.value.length ? h('div', { class: 'purchase-state' }, '暂无可购买套餐，请稍后再来。') : null,
-        !loading.value && !error.value ? h('div', { class: 'purchase-settings' }, [
+        !loading.value && !error.value ? h('div', {
+          id: 'purchase-settings', ref: settingsPanel, class: 'purchase-settings', role: 'region',
+          'aria-label': '支付方式与优惠券', tabindex: -1,
+        }, [
           h('section', { class: 'purchase-method-panel', 'aria-labelledby': 'purchase-method-title' }, [
             h('h2', { id: 'purchase-method-title' }, '支付方式'),
             methods.value.length
@@ -311,8 +319,13 @@ export function createPlansPage({ h, ref, onMounted, onUnmounted, Layout, QRCode
             h('div', { class: 'purchase-summary', 'aria-live': 'polite' }, selected.value ? [
               completed.value ? h('small', {}, '支付成功') : null,
               h('strong', {}, `${selected.value.plan.name} · ${selected.value.option.label}方案`),
-              selected.value.option.saving > 0 ? h('span', { class: 'purchase-saving' }, `较月付累计节省 ${price(selected.value.option.saving)}`) : null,
+              selected.value.option.saving > 0 ? h('span', {
+                class: 'purchase-saving', title: '与按月购买相同时间相比',
+              }, `已省 ${price(selected.value.option.saving)}`) : null,
             ] : [h('strong', {}, '请选择套餐和购买周期')]),
+            !loading.value && !error.value && !completed.value ? h('button', {
+              type: 'button', class: 'purchase-settings-jump', 'aria-controls': 'purchase-settings', onClick: revealSettings,
+            }, ['支付与优惠', h('span', { 'aria-hidden': 'true' }, '↓')]) : null,
             h('div', { class: 'purchase-checkout-action' }, [
               h('div', { class: 'purchase-total' }, [
                 h('small', {}, hasOrder() ? '应付金额' : '预计应付'),
