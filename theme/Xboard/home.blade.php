@@ -23,15 +23,6 @@
       <symbol id="hn-shield" viewBox="0 0 24 24">
         <path d="M12 3 4.5 6v5.5c0 4.5 3 7.3 7.5 9.5 4.5-2.2 7.5-5 7.5-9.5V6L12 3Z M8.5 12l2.4 2.4 4.7-4.7" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
       </symbol>
-      <symbol id="hn-device" viewBox="0 0 24 24">
-        <path d="M5 5h14v11H5zM3 19h18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
-      </symbol>
-      <symbol id="hn-code" viewBox="0 0 24 24">
-        <path d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-12-2 14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
-      </symbol>
-      <symbol id="hn-office" viewBox="0 0 24 24">
-        <path d="M3 8h18v11H3zM8 8V5h8v3M3 12c6 3 12 3 18 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
-      </symbol>
     </defs>
   </svg>
   <header class="home-header">
@@ -60,36 +51,70 @@
     <div class="hero-stage">
       <section class="hn-hero hn-container" aria-labelledby="hn-hero-title">
         <div class="hero-copy">
-          <h1 id="hn-hero-title">家宽 VPN<span>为 AI 工作优化</span></h1>
-          <p>高纯净度的双 ISP 原生 IP，为 AI 对话、编程协作与跨地区办公优化连接。</p>
+          <h1 id="hn-hero-title">全球网络加速<br><span>为 AI 工作优化</span></h1>
+          <p>家宽 VPN，提供高纯净度的双 ISP 原生 IP，为 AI 对话、编程和全球办公优化连接。</p>
           <div class="actions">
             <a class="btn" href="/#/register?redirect=/plan">立即注册 <svg aria-hidden="true"><use href="#hn-arrow"/></svg></a>
             <a class="btn secondary" href="/#/plan">查看套餐</a>
           </div>
         </div>
         <section class="visual" data-scene="ai" aria-labelledby="hn-scene-title">
-          <h2 id="hn-scene-title">连接示意</h2>
-          <div class="connection-diagram" aria-hidden="true">
-            <div class="connection-step">
-              <span class="connection-icon"><svg><use href="#hn-device"/></svg></span>
-              <span>你的设备</span>
-            </div>
-            <span class="connection-line"></span>
-            <div class="connection-step gateway">
-              <span class="connection-icon"><svg><use href="#hn-shield"/></svg></span>
-              <span>家宽 VPN</span>
-              <small>双 ISP 原生 IP</small>
-            </div>
-            <span class="connection-line"></span>
-            <div class="connection-step destination">
-              <span class="connection-icon">
-                <svg class="scene-icon scene-ai"><use href="#hn-ai"/></svg>
-                <svg class="scene-icon scene-code"><use href="#hn-code"/></svg>
-                <svg class="scene-icon scene-office"><use href="#hn-office"/></svg>
-              </span>
-              <span class="scene-label">AI 对话</span>
-            </div>
-          </div>
+          <h2 id="hn-scene-title">连接场景示意</h2>
+          <svg class="globe" viewBox="0 30 560 375" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <path id="hn-route-ai" pathLength="100" d="M168 181Q276 43 391 173"/>
+              <path id="hn-route-code" pathLength="100" d="M168 181Q244 172 291 214Q344 286 408 278"/>
+              <path id="hn-route-office" pathLength="100" d="M391 173Q342 100 291 214Q235 345 408 278"/>
+              <radialGradient id="hn-sphere" cx="35%" cy="22%" r="85%">
+                <stop stop-color="#f5f9ff"/>
+                <stop offset=".5" stop-color="#c0d6fc"/>
+                <stop offset="1" stop-color="#7fa6ee"/>
+              </radialGradient>
+              <linearGradient id="hn-orbit" x1="0" y1="0" x2="1" y2="1">
+                <stop stop-color="#2e68e3"/>
+                <stop offset="1" stop-color="#87b2ff" stop-opacity=".3"/>
+              </linearGradient>
+              <clipPath id="hn-earth">
+                <circle cx="280" cy="222" r="152"/>
+              </clipPath>
+              <pattern id="hn-dots" width="6" height="6" patternUnits="userSpaceOnUse">
+                <circle cx="2" cy="2" r="1.4" fill="#3974df" opacity=".65"/>
+              </pattern>
+              <filter id="hn-blur">
+                <feGaussianBlur stdDeviation="8"/>
+              </filter>
+            </defs>
+            <ellipse cx="278" cy="382" rx="123" ry="14" fill="#6a8cce" opacity=".20" filter="url(#hn-blur)"/>
+            <ellipse cx="280" cy="221" rx="216" ry="167" stroke="#a5bde9" stroke-dasharray="3 7" opacity=".65" transform="rotate(-23 280 221)"/>
+            <ellipse cx="280" cy="221" rx="225" ry="108" stroke="#a6bee8" opacity=".65" transform="rotate(28 280 221)"/>
+            <circle cx="280" cy="222" r="152" fill="url(#hn-sphere)" stroke="#a3bdec" stroke-width="1.3"/>
+            <g clip-path="url(#hn-earth)" stroke="#f5f9ff" stroke-opacity=".58" stroke-width="1">
+              <ellipse cx="280" cy="222" rx="120" ry="152"/>
+              <ellipse cx="280" cy="222" rx="74" ry="152"/>
+              <ellipse cx="280" cy="222" rx="26" ry="152"/>
+              <path d="M128 222h304M139 168q141 32 282 0M139 276q141-32 282 0M169 118q111 45 222 0M169 326q111-45 222 0"/>
+              <g fill="url(#hn-dots)" stroke="none">
+                <path d="m132 126 22-26 33-4 21 15 28-6 18 16-5 17-25 10-3 14-16 6-8 25-17 4-13-15-14 1-8-18-17-8zM192 197l18 9 21 5 12 18-8 12 13 9-9 28-14 18-5 27-14 9-10-26-7-26 2-22-16-21 3-23zM257 111l12-19 24 2 5 15-18 19-20 3zM268 149l17-11 20 3 11-14 29-7 18 6 28-2 19 16 31 4 13 22-13 19-12-6-20 17-6 21-13 1-13 23-13-15-7-17-18-5-12-15-15 7-12-14-15 2-8-11-19 7-6-15zM285 192l25-1 17 18 9 24-10 24-8 25-16 14-14-20-5-23-14-13-8-19 11-17zM385 270l20-11 22 4 14 16-1 20-21 8-16-9-22-5z"/>
+              </g>
+            </g>
+            <g class="network-routes" stroke-linecap="round">
+              <path d="M86 258C132 327 286 340 416 256c51-33 75-63 61-87" stroke="url(#hn-orbit)" stroke-width="2"/>
+              <g class="route route-ai"><use href="#hn-route-ai" class="route-line"/><use href="#hn-route-ai" class="route-signal"/></g>
+              <g class="route route-code"><use href="#hn-route-code" class="route-line"/><use href="#hn-route-code" class="route-signal"/></g>
+              <g class="route route-office"><use href="#hn-route-office" class="route-line"/><use href="#hn-route-office" class="route-signal"/></g>
+            </g>
+            <g fill="#fff" stroke="#275ddd" stroke-width="2">
+              <circle cx="168" cy="181" r="6"/>
+              <circle cx="291" cy="214" r="6"/>
+              <circle cx="391" cy="173" r="6"/>
+              <circle cx="408" cy="278" r="5"/>
+            </g>
+            <g fill="#3c70dc">
+              <circle cx="116" cy="280" r="3"/>
+              <circle cx="452" cy="229" r="4"/>
+              <circle cx="247" cy="76" r="3"/>
+            </g>
+          </svg>
           <div class="scene-panel" hidden>
             <div class="scene-switch" role="group" aria-label="切换连接场景">
               <button type="button" data-scene="ai" data-summary="为常用 AI 对话和创作工具的连接场景优化。" aria-pressed="true" aria-controls="hn-scene-description">AI 对话</button>
@@ -103,10 +128,7 @@
     </div>
 
     <section class="benefits hn-container" id="hn-features" aria-labelledby="hn-benefits-title">
-      <div class="benefits-intro">
-        <h2 id="hn-benefits-title">线路优势</h2>
-        <a href="/#/plan">比较套餐 <svg aria-hidden="true"><use href="#hn-arrow"/></svg></a>
-      </div>
+      <h2 id="hn-benefits-title">线路优势</h2>
       <div class="features">
         <article class="feature">
           <span class="ficon"><svg aria-hidden="true"><use href="#hn-home"/></svg></span>
@@ -126,8 +148,8 @@
       </div>
     </section>
 
-    <section class="charity hn-container" id="hn-charity" aria-labelledby="hn-charity-title">
-      <div class="charity-inner">
+    <section class="charity" id="hn-charity" aria-labelledby="hn-charity-title">
+      <div class="charity-inner hn-container">
         <div class="charity-text">
           <h2 id="hn-charity-title">公益助学</h2>
           <p>我们将部分收入用于资助贫困学生，帮助他们获得更多学习机会。</p>

@@ -61,8 +61,6 @@ if (menu && navigation) {
 if (scenePanel) {
   const visual = scenePanel.closest('.visual');
   const summary = scenePanel.querySelector('#hn-scene-description');
-  const destination = visual.querySelector('.scene-label');
-  const lines = visual.querySelectorAll('.connection-line');
   const buttons = [...scenePanel.querySelectorAll('button[data-scene]')];
   scenePanel.hidden = false;
 
@@ -71,17 +69,6 @@ if (scenePanel) {
     if (!choice || choice.dataset.scene === visual.dataset.scene) return;
     visual.dataset.scene = choice.dataset.scene;
     summary.textContent = choice.dataset.summary;
-    if (destination) destination.textContent = choice.textContent.trim();
-    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    for (const [index, line] of lines.entries()) {
-      line.getAnimations().forEach(animation => animation.cancel());
-      if (!reducedMotion) {
-        line.animate([
-          { opacity: .3, transform: 'scaleX(.22)' },
-          { opacity: 1, transform: 'scaleX(1)' },
-        ], { duration: 330, delay: index * 90, easing: 'ease-out' });
-      }
-    }
     for (const button of buttons) button.setAttribute('aria-pressed', String(button === choice));
   });
 }
