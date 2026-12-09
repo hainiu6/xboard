@@ -365,18 +365,34 @@ html[data-surface=auth] #app .bg-\[--n-color-embedded\] { background: transparen
 .purchase-heading {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 11px;
   width: fit-content;
   max-width: 100%;
-  margin: 0 0 11px;
-  padding: 5px 11px;
-  border: 1px solid #badfce;
-  border-radius: 9px;
-  background: #edf8f2;
-  color: #205a44;
+  margin: 0 0 14px;
+  padding: 9px clamp(11px, 1.5vw, 18px);
+  border: 1px solid #aad4be;
+  border-radius: 12px;
+  background: linear-gradient(110deg, #e2f4e9, #f4faf0);
+  color: #194a37;
 }
-.purchase-heading-mark { flex: none; font-size: 18px; font-weight: 800; line-height: 1; }
-.purchase-heading h1 { margin: 0; font-size: 13px; font-weight: 690; line-height: 1.5; }
+.purchase-heading-mark {
+  display: grid;
+  place-items: center;
+  flex: 0 0 31px;
+  height: 31px;
+  border-radius: 8px;
+  background: #207050;
+  color: #fff;
+  font-size: 23px;
+  line-height: 1;
+}
+.purchase-heading h1 {
+  margin: 0;
+  font-size: clamp(17px, 1.5vw, 24px);
+  font-weight: 780;
+  line-height: 1.4;
+  text-wrap: balance;
+}
 
 .purchase-grid {
   display: grid;
@@ -442,7 +458,7 @@ html[data-surface=auth] #app .bg-\[--n-color-embedded\] { background: transparen
   font-weight: 700;
   white-space: nowrap;
 }
-.purchase-card-subtitle { margin: 0; font-size: 13px; font-weight: 550; line-height: 1.55; color: var(--site-muted); overflow-wrap: anywhere; }
+.purchase-card-subtitle { margin: 0; font-size: 14px; font-weight: 620; line-height: 1.55; color: var(--site-muted); overflow-wrap: anywhere; }
 .purchase-card-subtitle:empty { display: none; }
 .purchase-price-block {
   margin-inline: calc(-1 * var(--purchase-card-inset));
@@ -463,8 +479,8 @@ html[data-surface=auth] #app .bg-\[--n-color-embedded\] { background: transparen
 .purchase-unavailable { color: var(--site-muted); font-size: 15px; line-height: 1.8; }
 .purchase-price-caption { margin: 0; color: var(--site-muted); font-size: 12px; }
 .purchase-features { display: grid; align-content: start; flex: 1; gap: 7px; list-style: none; padding: 4px 0 10px; margin: 0; }
-.purchase-features li { display: flex; align-items: flex-start; gap: 9px; min-width: 0; font-size: 14px; color: var(--site-ink); line-height: 1.5; overflow-wrap: anywhere; }
-.purchase-check { display: grid; place-items: center; flex: 0 0 13px; height: 13px; margin-top: 4px; border-radius: 50%; background: #087b59; color: #fff; font-size: 10px; font-weight: 850; }
+.purchase-features li { display: flex; align-items: flex-start; gap: 9px; min-width: 0; font-size: clamp(15px, 1.15vw, 17px); font-weight: 600; color: var(--site-ink); line-height: 1.5; overflow-wrap: anywhere; }
+.purchase-check { display: grid; place-items: center; flex: 0 0 15px; height: 15px; margin-top: .26em; border-radius: 50%; background: #087b59; color: #fff; font-size: 11px; font-weight: 850; }
 .purchase-features li.is-unsupported { color: var(--site-muted); text-decoration: line-through; }
 .purchase-features .is-unsupported .purchase-check { background: var(--site-input); color: var(--site-muted); }
 .purchase-periods { display: grid; align-content: start; gap: 8px; }
@@ -488,9 +504,9 @@ html[data-surface=auth] #app .bg-\[--n-color-embedded\] { background: transparen
 .purchase-period.is-selected { box-shadow: inset 0 0 0 1px var(--purchase-choice-ink); }
 .purchase-period-main { display: grid; gap: 2px; min-width: 0; }
 .purchase-period-label { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
-.purchase-period-label > strong { font-size: 14px; font-weight: 730; white-space: nowrap; }
+.purchase-period-label > strong { font-size: 15px; font-weight: 730; white-space: nowrap; }
 .purchase-period-label em { padding: 1px 6px; border-radius: 999px; background: #fff0db; color: #934300; font-size: 10px; font-style: normal; font-weight: 720; white-space: nowrap; }
-.purchase-period-main > small { color: var(--site-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.purchase-period-main > small { color: var(--site-muted); font-size: 12px; font-weight: 560; font-variant-numeric: tabular-nums; }
 .purchase-period-price { flex: none; text-align: end; white-space: nowrap; color: var(--site-muted); }
 .purchase-period-price > strong { color: var(--purchase-price-ink); font-size: 18px; font-weight: 750; font-variant-numeric: tabular-nums; }
 .purchase-period-price > small { margin-inline-start: 1px; font-size: 11px; }

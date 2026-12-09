@@ -28,6 +28,12 @@ class AdminFrontendService
         }
 
         $source = file_get_contents($sourcePath);
+        $loginStorage = 'Mf.set(Af,e,259200)';
+        if (substr_count($source, $loginStorage) !== 1) {
+            throw new RuntimeException('后台前端已变化，无法定位管理员登录有效期。');
+        }
+        // The admin login stores the token with a lifetime in seconds.
+        $source = str_replace($loginStorage, 'Mf.set(Af,e,31536000)', $source);
         $patch = json_decode(file_get_contents($patchPath), true, 512, JSON_THROW_ON_ERROR);
         $start = strpos($source, $patch['start']);
         $end = $start === false ? false : strpos($source, $patch['end'], $start);

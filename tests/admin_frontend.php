@@ -28,6 +28,9 @@ try {
         if (!str_contains($compiled, $required)) throw new RuntimeException('Missing admin integration: ' . $required);
     }
     if (str_contains($compiled, 'import.meta.url')) throw new RuntimeException('Worker asset base was not preserved.');
+    if (substr_count($compiled, 'Mf.set(Af,e,31536000)') !== 1 || str_contains($compiled, 'Mf.set(Af,e,259200)')) {
+        throw new RuntimeException('Admin login must store the token for 365 days.');
+    }
     if (hash_file('sha256', public_path('assets/admin/' . $entry)) !== $original) throw new RuntimeException('Upstream admin source was modified.');
     if ($service->entry($entry) !== $url) throw new RuntimeException('Cached asset was not reused.');
     file_put_contents(public_path('assets/126/admin-notice.js'), "\n// new field version", FILE_APPEND);

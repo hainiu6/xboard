@@ -338,6 +338,10 @@ import json
 manifest = json.loads((root / 'public/assets/admin/manifest.json').read_text())
 entry = manifest['index.html']['file']
 admin = (root / 'public/assets/admin' / entry).read_text()
+login_storage = 'Mf.set(Af,e,259200)'
+if admin.count(login_storage) != 1:
+    raise SystemExit('Cannot locate the admin login storage lifetime.')
+admin = admin.replace(login_storage, 'Mf.set(Af,e,31536000)')
 patches = json.loads((root / 'resources/ui/admin-notice-bridge.json').read_text())
 start = admin.find(patches['start'])
 end = admin.find(patches['end'], start)
