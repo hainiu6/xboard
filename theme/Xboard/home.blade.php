@@ -58,9 +58,13 @@
             <a class="btn secondary" href="/#/plan">查看套餐</a>
           </div>
         </div>
-        <div class="visual" aria-hidden="true">
-          <svg class="globe" viewBox="0 0 560 435" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <section class="visual" data-scene="ai" aria-labelledby="hn-scene-title">
+          <h2 id="hn-scene-title">连接场景示意</h2>
+          <svg class="globe" viewBox="0 30 560 375" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
             <defs>
+              <path id="hn-route-ai" pathLength="100" d="M168 181Q276 43 391 173"/>
+              <path id="hn-route-code" pathLength="100" d="M168 181Q244 172 291 214Q344 286 408 278"/>
+              <path id="hn-route-office" pathLength="100" d="M391 173Q342 100 291 214Q235 345 408 278"/>
               <radialGradient id="hn-sphere" cx="35%" cy="22%" r="85%">
                 <stop stop-color="#f5f9ff"/>
                 <stop offset=".5" stop-color="#c0d6fc"/>
@@ -93,9 +97,11 @@
                 <path d="m132 126 22-26 33-4 21 15 28-6 18 16-5 17-25 10-3 14-16 6-8 25-17 4-13-15-14 1-8-18-17-8zM192 197l18 9 21 5 12 18-8 12 13 9-9 28-14 18-5 27-14 9-10-26-7-26 2-22-16-21 3-23zM257 111l12-19 24 2 5 15-18 19-20 3zM268 149l17-11 20 3 11-14 29-7 18 6 28-2 19 16 31 4 13 22-13 19-12-6-20 17-6 21-13 1-13 23-13-15-7-17-18-5-12-15-15 7-12-14-15 2-8-11-19 7-6-15zM285 192l25-1 17 18 9 24-10 24-8 25-16 14-14-20-5-23-14-13-8-19 11-17zM385 270l20-11 22 4 14 16-1 20-21 8-16-9-22-5z"/>
               </g>
             </g>
-            <g stroke-linecap="round">
-              <path d="M168 181Q276 43 391 173M168 181Q244 172 291 214M291 214Q342 100 391 173M291 214Q344 286 408 278M168 181Q235 345 408 278" stroke="#2b65dd" stroke-width="2" opacity=".8"/>
+            <g class="network-routes" stroke-linecap="round">
               <path d="M86 258C132 327 286 340 416 256c51-33 75-63 61-87" stroke="url(#hn-orbit)" stroke-width="2"/>
+              <g class="route route-ai"><use href="#hn-route-ai" class="route-line"/><use href="#hn-route-ai" class="route-signal"/></g>
+              <g class="route route-code"><use href="#hn-route-code" class="route-line"/><use href="#hn-route-code" class="route-signal"/></g>
+              <g class="route route-office"><use href="#hn-route-office" class="route-line"/><use href="#hn-route-office" class="route-signal"/></g>
             </g>
             <g fill="#fff" stroke="#275ddd" stroke-width="2">
               <circle cx="168" cy="181" r="6"/>
@@ -103,19 +109,21 @@
               <circle cx="391" cy="173" r="6"/>
               <circle cx="408" cy="278" r="5"/>
             </g>
-            <g class="globe-signals" stroke="#3c70dc" opacity=".32">
-              <circle cx="168" cy="181" r="12"/>
-              <circle cx="291" cy="214" r="12"/>
-              <circle cx="391" cy="173" r="12"/>
-              <circle cx="408" cy="278" r="10"/>
-            </g>
             <g fill="#3c70dc">
               <circle cx="116" cy="280" r="3"/>
               <circle cx="452" cy="229" r="4"/>
               <circle cx="247" cy="76" r="3"/>
             </g>
           </svg>
-        </div>
+          <div class="scene-panel" hidden>
+            <div class="scene-switch" role="group" aria-label="切换连接场景">
+              <button type="button" data-scene="ai" data-summary="为常用 AI 对话和创作工具的连接场景优化。" aria-pressed="true" aria-controls="hn-scene-description">AI 对话</button>
+              <button type="button" data-scene="code" data-summary="支持日常代码辅助、开发工具与团队协作场景。" aria-pressed="false" aria-controls="hn-scene-description">编程协作</button>
+              <button type="button" data-scene="office" data-summary="面向跨地区办公和日常网络访问场景。" aria-pressed="false" aria-controls="hn-scene-description">全球办公</button>
+            </div>
+            <p id="hn-scene-description" aria-live="polite">为常用 AI 对话和创作工具的连接场景优化。</p>
+          </div>
+        </section>
       </section>
     </div>
 
