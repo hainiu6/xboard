@@ -230,12 +230,12 @@ export function createPlansPage({ h, ref, onMounted, onUnmounted, Layout, QRCode
             h('div', { class: 'purchase-price' }, preferred ? [h('span', { class: 'purchase-currency' }, symbol()), h('strong', {}, money(preferred.monthlyCents ?? preferred.cents)), h('span', {}, preferred.months ? '元/月' : '元/次')] : [h('span', { class: 'purchase-unavailable' }, '暂不提供此周期')]),
             !preferred ? h('p', { class: 'purchase-price-caption' }, '可选择下方其他购买周期') : null,
           ]),
-          h('ul', { class: 'purchase-features' }, displayFeatures(plan).map(feature => h('li', { class: !feature.supported && 'is-unsupported' }, [h('span', { class: 'purchase-check', 'aria-hidden': 'true' }, feature.supported ? '✓' : '−'), h('span', {}, feature.text)]))),
+          h('ul', { class: 'purchase-features' }, displayFeatures(plan).map(feature => h('li', { class: !feature.supported && 'is-unsupported' }, [h('span', { class: 'purchase-check', 'aria-hidden': 'true' }), h('span', {}, feature.text)]))),
           h('div', { class: 'purchase-periods', role: 'group', 'aria-label': `${plan.name} 购买周期` }, options.map(option => {
             const checked = active && option.key === selected.value.option.key;
             return h('button', { type: 'button', class: ['purchase-period', checked && 'is-selected'], disabled: busy.value || hasOrder() || completed.value,
               'aria-pressed': Boolean(checked), onClick: () => choose(plan, option.key) }, [
-              h('span', { class: 'purchase-period-main' }, [h('span', { class: 'purchase-period-label' }, [h('strong', {}, option.label), option.savingPercent > 0 ? h('em', {}, `省 ${option.savingPercent}%`) : null]), h('small', {}, `合计 ${price(option.cents)}`)]),
+              h('span', { class: 'purchase-period-main' }, [h('span', { class: 'purchase-period-label' }, [h('strong', {}, option.label), option.savingPercent > 0 ? h('span', { class: 'purchase-period-saving' }, `省${option.savingPercent}%`) : null]), h('small', {}, `合计 ${price(option.cents)}`)]),
               h('span', { class: 'purchase-period-price' }, [h('strong', {}, price(option.monthlyCents ?? option.cents)), h('small', {}, option.months ? '/月' : '/次')]),
             ]);
           })),

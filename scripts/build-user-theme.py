@@ -279,6 +279,27 @@ replace_once('default:!1}},setup:e=>(t,n)=>{const o=Yj,r=$E,a='+notice_component
 replace_once(notice_slot, workspace_slot)
 replace_once('Lr(r,{bottom:20,class:"z-99999"})])])),_:3})}}),Jj=',
     'Lr(r,{bottom:20,class:"z-99999"})])])),_:3})}}}),Jj=')
+
+# Keep the existing article endpoints and Markdown renderer in the document directory.
+knowledge_search = 'Rr(x,{"show-footer":!1},{default:hn((()=>[Lr(p,null,{default:hn((()=>[Lr(c,{placeholder:e.$t("使用文档"),value:a.value'
+replace_once(knowledge_search, knowledge_search.replace('Lr(p,null', 'Lr(p,{class:"knowledge-search"}')
+    .replace('placeholder:e.$t("使用文档")', 'placeholder:e.$t("搜索文档"),"input-props":{"aria-label":e.$t("搜索文档")}'))
+replace_once('title:n,class:"mt-5 rounded-md",contentStyle:"padding:0"', 'title:n,class:"knowledge-group",contentStyle:"padding:0"')
+knowledge_row = 'Rr(v,{key:t.id,onClick:e=>i(t.id)},{default:hn((()=>[Ir("div",yK,[Ir("div",xK,oe(t.title),1),Ir("div",CK,oe(e.$t("最后更新"))+" "+oe(It(qf)(t.updated_at)),1)])])),_:2},1032,["onClick"])'
+replace_once(knowledge_row, '''Rr(v,{key:t.id,class:"knowledge-item"},{default:hn((()=>[
+    Lr("button",{type:"button",class:"knowledge-entry",onClick:()=>i(t.id)},[
+      Lr("span",{class:"knowledge-title"},t.title),
+      t.updated_at?Lr("span",{class:"knowledge-date"},e.$t("最后更新")+" "+It(qf)(t.updated_at)):null,
+      Lr("span",{class:"knowledge-arrow","aria-hidden":"true"},"›")
+    ])
+  ])),_:2},1024)''')
+knowledge_drawer = 'Lr(y,{show:o.value,"onUpdate:show":t[3]||(t[3]=e=>o.value=e),width:"80%",placement:"right"}'
+replace_once(knowledge_drawer, knowledge_drawer.replace('width:"80%"', 'width:"min(880px, 100vw)",class:"knowledge-drawer"'))
+replace_once('class:"custom-html-style markdown-body"},null,8,wK)', 'class:"custom-html-style markdown-body knowledge-article"},null,8,wK)')
+knowledge_groups = 'eo(s.value,((t,n)=>(_r(),Rr(g,{key:n,title:n,class:"knowledge-group"'
+replace_once(')):$r("",!0),(_r(!0),zr(yr,null,'+knowledge_groups,
+    ')):$r("",!0),!l.value&&!Object.keys(s.value??{}).length?Lr("p",{class:"knowledge-empty",role:"status"},e.$t(a.value?"未找到相关文档":"暂无文档")):null,(_r(!0),zr(yr,null,'+knowledge_groups)
+
 old_notice = 'M=()=>v(this,null,(function*(){const{data:e}=yield EN.get("/user/notice/fetch");z.value=e;const t=e.find((e=>{var t;return null==(t=e.tags)?void 0:t.includes("弹窗")}));t&&(s.value=!0,c.value=t)}))'
 replace_once(old_notice, 'M=()=>Promise.resolve()/*126_INLINE_NOTICE*/')
 mailbox_helper = '''/*126_MAILBOX*/
