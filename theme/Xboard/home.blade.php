@@ -32,12 +32,12 @@
       </a>
       <div class="navlinks" id="hn-navlinks">
         <a href="#hn-features">线路优势</a>
+        <a href="#hn-start">如何开始</a>
         <a href="#hn-charity">公益助学</a>
-        <a href="#hn-start">客户端</a>
       </div>
       <div class="navright">
         <a class="login" href="/#/login">登录</a>
-        <a class="btn small" href="/#/register?redirect=/plan">注册账号</a>
+        <a class="btn small" href="/#/register?redirect=/plan">注册</a>
         <button class="menu" id="hn-menu" type="button" aria-expanded="false" aria-controls="hn-navlinks" aria-label="导航菜单">
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
             <path d="M4 6h16M4 12h16M4 18h16"/>
@@ -51,12 +51,13 @@
     <div class="hero-stage">
       <section class="hn-hero hn-container" aria-labelledby="hn-hero-title">
         <div class="hero-copy">
-          <h1 id="hn-hero-title">全球网络加速<br><span>为 AI 工作优化</span></h1>
-          <p>家宽 VPN，提供高纯净度的双 ISP 原生 IP，为 AI 对话、编程和全球办公优化连接。</p>
+          <h1 id="hn-hero-title">原生家宽 VPN<br><span>为 AI 工作优化</span></h1>
+          <p class="hero-lede">高纯净度双 ISP 原生 IP，适合日常 AI 对话、编程协作和跨地区办公。</p>
           <div class="actions">
             <a class="btn" href="/#/register?redirect=/plan">立即注册 <svg aria-hidden="true"><use href="#hn-arrow"/></svg></a>
-            <a class="btn secondary" href="/#/plan">查看套餐</a>
+            <a class="hero-details" href="#hn-features">了解线路 <svg aria-hidden="true"><use href="#hn-arrow"/></svg></a>
           </div>
+          <p class="hero-note">先注册，再比较套餐。注册无需付款。</p>
         </div>
         <section class="visual" data-scene="ai" aria-labelledby="hn-scene-title">
           <h2 id="hn-scene-title">连接场景示意</h2>
@@ -132,8 +133,8 @@
       <div class="features">
         <article class="feature">
           <span class="ficon"><svg aria-hidden="true"><use href="#hn-home"/></svg></span>
-          <h3>家宽双 ISP</h3>
-          <p>通过家宽线路接入，按套餐选择地区和线路。</p>
+          <h3>双 ISP 家宽线路</h3>
+          <p>采用家宽出口，双 ISP 原生 IP 线路可按套餐选择。</p>
         </article>
         <article class="feature">
           <span class="ficon"><svg aria-hidden="true"><use href="#hn-shield"/></svg></span>
@@ -146,6 +147,15 @@
           <p>为 ChatGPT、Claude、Gemini 等常用 AI 服务的连接场景优化。</p>
         </article>
       </div>
+    </section>
+
+    <section class="start hn-container" id="hn-start" aria-labelledby="hn-start-title">
+      <h2 id="hn-start-title">从注册到连接，只需三步</h2>
+      <ol class="steps" role="list">
+        <li><span class="step-number" aria-hidden="true">1</span><div><h3>注册账号</h3><p>用邮箱创建账号，注册后直接进入套餐页。</p></div></li>
+        <li><span class="step-number" aria-hidden="true">2</span><div><h3>选择套餐</h3><p>比较线路、流量和设备数量，选好后再付款。</p></div></li>
+        <li><span class="step-number" aria-hidden="true">3</span><div><h3>导入订阅</h3><p>在客户端导入订阅并连接。<a href="/#/knowledge">查看配置教程</a></p></div></li>
+      </ol>
     </section>
 
     <section class="charity" id="hn-charity" aria-labelledby="hn-charity-title">
@@ -161,12 +171,15 @@
       </div>
     </section>
 
-    <section class="start hn-container" id="hn-start" aria-labelledby="hn-start-title">
+    <section class="signup hn-container" aria-labelledby="hn-signup-title">
       <div>
-        <h2 id="hn-start-title">客户端与配置</h2>
-        <p>查看 Windows、macOS、Android 客户端和订阅导入教程。</p>
+        <h2 id="hn-signup-title">找到适合你的连接方案</h2>
+        <p>注册后查看可选线路、价格和订阅周期。</p>
       </div>
-      <a class="btn secondary" href="/#/knowledge">查看客户端与教程 <svg aria-hidden="true"><use href="#hn-arrow"/></svg></a>
+      <div class="signup-actions">
+        <a class="btn" href="/#/register?redirect=/plan">立即注册 <svg aria-hidden="true"><use href="#hn-arrow"/></svg></a>
+        <a class="account-link" href="/#/plan">已有账号，查看套餐</a>
+      </div>
     </section>
   </main>
 
