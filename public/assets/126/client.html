@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>客户端版本 · 126 加速器</title>
+  <style>
+    * { box-sizing: border-box }
+    body { margin: 0; background: #f3f6fb; color: #172c48; font: 16px/1.65 system-ui, "PingFang SC", "Microsoft YaHei", sans-serif }
+    main { width: min(560px, calc(100% - 40px)); margin: clamp(56px,12vh,132px) auto; padding: clamp(24px,5vw,42px); background: white; border: 1px solid #dce6f2; border-radius: 18px }
+    nav a { display: inline-block; color: #2058b2; text-decoration: none; font-weight: 600 }
+    nav a:hover { text-decoration: underline }
+    h1 { margin: 18px 0 24px; font-size: clamp(25px,5vw,34px); line-height: 1.25 }
+    section { padding: 17px 20px; border-radius: 12px; background: #edf4ff }
+    section p { margin: 0; color: #395c8c }
+    strong { display: block; color: #1e56b4; font-size: 34px; font-variant-numeric: tabular-nums }
+  </style>
+</head>
+<body>
+  <main>
+    <nav><a href="/">126 加速器首页</a></nav>
+    <h1>客户端版本</h1>
+    <section>
+      <p>最新发布版本</p>
+      <strong id="latest" aria-live="polite">正在读取…</strong>
+    </section>
+  </main>
+  <script type="module">
+    const latest = document.getElementById('latest');
+    try {
+      const response = await fetch('./client-version.json', { cache: 'no-cache' });
+      if (!response.ok) throw new Error('版本读取失败');
+      const release = await response.json();
+      if (!/^\d+\.\d+\.\d+$/.test(String(release.version))) throw new Error('版本格式无效');
+      latest.textContent = release.version;
+    } catch {
+      latest.textContent = '暂时无法读取';
+    }
+  </script>
+</body>
+</html>

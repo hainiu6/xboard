@@ -195,6 +195,7 @@
         @if (!empty($homeLinks['privacy']))
           <a href="{{ $homeLinks['privacy'] }}">隐私政策</a>
         @endif
+        <a href="/assets/126/client.html">客户端版本</a>
         <a href="/#/ticket">联系我们</a>
       </div>
       <small class="copyright">© {{ date('Y') }} {{ $title }}</small>
