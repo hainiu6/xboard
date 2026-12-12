@@ -87,6 +87,8 @@ $db->schema()->create('v2_server', function (Blueprint $table) {
     $table->integer('sort')->nullable();
     $table->integer('parent_id')->nullable();
     $table->integer('transfer_enable')->nullable();
+    $table->integer('u')->default(0);
+    $table->integer('d')->default(0);
     $table->json('group_ids')->nullable();
     $table->json('protocol_settings')->nullable();
     $table->boolean('show')->default(true);
