@@ -67,7 +67,7 @@ class ManageController extends Controller
             if ($server && $server->assigned_user_id === null) {
                 return $this->fail([422, '请在定制节点模块新建节点']);
             }
-            $ownerId = User::where('email', $email)->value('id');
+            $ownerId = User::byEmail($email)->value('id');
             if ($ownerId === null) {
                 return $this->fail([422, '找不到该邮箱对应的用户']);
             }

@@ -139,7 +139,8 @@ try {
 }
 expect($save($dedicated)->getStatusCode() === 200, 'Creating a dedicated node failed.');
 $private = Server::where('host', 'private.example.test')->firstOrFail();
-expect($private->assigned_user_id === $first->id && $private->group_ids === [], 'Dedicated node was not saved privately.');
+expect($private->assigned_user_id === $first->id, 'Dedicated owner did not persist: ' . json_encode([$private->assigned_user_id, $first->id]));
+expect($private->group_ids === [], 'Dedicated node retained legacy group access: ' . json_encode($private->group_ids));
 expect($save(['parent_id' => $private->id] + $node)->getStatusCode() === 422, 'A public child can reuse a private node.');
 
 expect(str_contains($subscribe($first), $private->host) && str_contains($subscribe($first), $first->uuid), 'Owner subscription is missing the node or credential.');
