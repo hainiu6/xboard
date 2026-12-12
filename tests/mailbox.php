@@ -117,4 +117,18 @@ $latest = $inbox->read(requestAs(2), $id)->getData(true)['data'];
 $earlier = $inbox->read(requestAs(2, ['before' => $latest['messages'][0]['id']]), $id)->getData(true)['data'];
 expect(count($latest['messages']) === 30 && $latest['has_more'] && !$earlier['has_more'], 'Long histories must paginate.');
 expect(array_column($earlier['messages'], 'id') === [$id, $reply['id'], $answerId], 'Older history must preserve order and avoid duplicates.');
+$letter = ['subject' => '询问套餐', 'body' => '可以续费吗？', 'user_id' => 2,
+    'request_id' => '91f64849-f5f1-4db8-8795-6cfa0368c276'];
+$newId = $inbox->send(requestAs(3, $letter))->getData(true)['data']['id'];
+expect($inbox->send(requestAs(3, $letter))->getData(true)['data']['id'] === $newId, 'Retry duplicated the letter');
+expect($inbox->read(requestAs(2), $newId)->getStatusCode() === 404, 'Sender must not choose another recipient');
+$letter['body'] = 'changed';
+expect($inbox->send(requestAs(3, $letter))->getStatusCode() === 409, 'Request id reused');
+$list = $inbox->index(requestAs(3))->getData(true)['data'];
+expect($list['can_send'] && $list['messages'][0]['read_at'], 'Sender should see own letter as read');
+expect($composer->unread()->getData(true)['data']['unread'] === 1, 'Staff did not receive the letter');
+expect($composer->index(requestAs(1))->getData(true)['data']['messages'][0]['has_unread_reply'], 'Missing staff indicator');
+$composer->read(requestAs(1), $newId);
+$composer->reply(requestAs(1, ['body' => '可以', 'request_id' => (string) \Illuminate\Support\Str::uuid()]), $newId);
+expect($inbox->unread(requestAs(3))->getData(true)['data']['unread'] === 1, 'Staff reply missing');
 echo "Mailbox upgrade, two-way replies, retries, recipient isolation, unread indicators and history paging passed.\n";

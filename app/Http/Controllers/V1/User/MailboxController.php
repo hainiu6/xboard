@@ -24,8 +24,33 @@ class MailboxController extends Controller
 
     public function index(Request $request): JsonResponse
     {
-        return $this->success(MailboxConversation::page($request, $this->inbox($request), false))
+        return $this->success(MailboxConversation::page($request, $this->inbox($request), false) + ['can_send' => true])
             ->header('Cache-Control', 'private, no-store');
+    }
+
+    public function send(Request $request): JsonResponse
+    {
+        $fields = $request->validate([
+            'subject' => ['required', 'string', 'max:120'],
+            'body' => ['required', 'string', 'max:6000'],
+            'request_id' => ['required', 'uuid'],
+        ]);
+        $userId = $request->user('sanctum')->id;
+        $message = MailboxMessage::query()->firstOrCreate([
+            'sender_id' => $userId,
+            'request_id' => $fields['request_id'],
+        ], [
+            'user_id' => $userId,
+            'from_user' => true,
+            'subject' => $fields['subject'],
+            'body' => $fields['body'],
+        ]);
+        if (!$message->from_user || (int) $message->user_id !== (int) $userId
+            || $message->thread_id !== null || $message->subject !== $fields['subject']
+            || $message->body !== $fields['body']) {
+            return $this->fail([409, '该请求已用于其他消息，请重新填写。']);
+        }
+        return $this->success(['id' => $message->id]);
     }
 
     public function read(Request $request, int $id): JsonResponse

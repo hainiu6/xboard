@@ -13,7 +13,7 @@ class MailboxConversation
     {
         $fields = $request->validate(['page' => ['sometimes', 'integer', 'min:1', 'max:1000000']]);
         $messages->whereNull('thread_id')
-            ->select(['id', 'user_id', 'subject', 'created_at', 'updated_at', 'read_at'])
+            ->select(['id', 'user_id', 'subject', 'from_user', 'created_at', 'updated_at', 'read_at'])
             ->withExists(['replies as has_unread_reply' => fn ($query) => $query
                 ->where('from_user', $fromUser)->whereNull('read_at')])
             ->orderByRaw('COALESCE(last_reply_id, id) DESC');
@@ -22,6 +22,15 @@ class MailboxConversation
         }
 
         $threads = $messages->simplePaginate(20, page: (int) ($fields['page'] ?? 1));
+        // A sender's own first message must not count as unread in the web inbox.
+        foreach ($threads->items() as $thread) {
+            if ($thread->from_user === $fromUser && !$thread->read_at) {
+                $thread->has_unread_reply = true;
+            }
+            if ($thread->from_user !== $fromUser && !$thread->read_at) {
+                $thread->read_at = $thread->created_at;
+            }
+        }
         return ['messages' => $threads->items(), 'has_more' => $threads->hasMorePages()];
     }
 
@@ -39,6 +48,9 @@ class MailboxConversation
 
         $thread->refresh();
         $data = $thread->only(['id', 'subject', 'body', 'created_at', 'read_at']);
+        if (!$fromUser && $thread->from_user && !$thread->read_at) {
+            $data['read_at'] = $thread->created_at;
+        }
         if ($fromUser) {
             $data['recipient'] = $thread->recipient()->value('email');
         }

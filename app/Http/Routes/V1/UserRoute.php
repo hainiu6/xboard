@@ -55,6 +55,7 @@ class UserRoute
             $router->get('/invite/details', [InviteController::class, 'details']);
             // Private mailbox
             $router->get('/mailbox', [MailboxController::class, 'index']);
+            $router->post('/mailbox/send', [MailboxController::class, 'send'])->middleware('throttle:5,1');
             $router->get('/mailbox/unread', [MailboxController::class, 'unread']);
             $router->post('/mailbox/{id}/read', [MailboxController::class, 'read'])->where('id', '[1-9][0-9]{0,17}');
             $router->post('/mailbox/{id}/reply', [MailboxController::class, 'reply'])->where('id', '[1-9][0-9]{0,17}')->middleware('throttle:20,1');
