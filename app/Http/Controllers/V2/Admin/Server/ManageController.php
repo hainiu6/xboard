@@ -62,6 +62,7 @@ class ManageController extends Controller
             return $this->fail([400202, '服务器不存在']);
         }
 
+        $ownerId = null;
         $email = Arr::pull($params, 'assigned_email');
         if ($email !== null) {
             if ($server && $server->assigned_user_id === null) {
@@ -71,7 +72,6 @@ class ManageController extends Controller
             if ($ownerId === null) {
                 return $this->fail([422, '找不到该邮箱对应的用户']);
             }
-            $params['assigned_user_id'] = $ownerId;
         }
 
         if ($email !== null || $server?->assigned_user_id !== null) {
@@ -82,15 +82,16 @@ class ManageController extends Controller
         }
 
         try {
-            if ($server) {
-                $server->update($params);
-            } else {
-                Server::create($params);
+            $server ??= new Server();
+            $server->fill($params);
+            if ($ownerId !== null) {
+                $server->assignedUser()->associate($ownerId);
             }
+            $server->save();
             return $this->success(true);
         } catch (\Exception $e) {
             Log::error($e);
-            return $this->fail([500, $server ? '保存失败' : '创建失败']);
+            return $this->fail([500, $id ? '保存失败' : '创建失败']);
         }
     }
 

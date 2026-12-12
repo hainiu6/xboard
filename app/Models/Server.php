@@ -114,7 +114,7 @@ class Server extends Model
 
     protected $table = 'v2_server';
 
-    protected $guarded = ['id'];
+    protected $guarded = ['id', 'assigned_user_id'];
     protected $hidden = ['assigned_user_id', 'assignedUser'];
     protected $casts = [
         'group_ids' => 'array',
