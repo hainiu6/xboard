@@ -33,3 +33,5 @@ compose.host.yaml
 compose.split.yaml
 .scribe
 /.tools/
+
+/storage/app/kivo-client.json

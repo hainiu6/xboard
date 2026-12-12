@@ -12,6 +12,7 @@ use App\Http\Controllers\V1\User\OrderController;
 use App\Http\Controllers\V1\User\PlanController;
 use App\Http\Controllers\V1\User\ServerController;
 use App\Http\Controllers\V1\User\StatController;
+use App\Http\Controllers\V1\User\SupportController;
 use App\Http\Controllers\V1\User\TelegramController;
 use App\Http\Controllers\V1\User\TicketController;
 use App\Http\Controllers\V1\User\UserController;
@@ -53,6 +54,8 @@ class UserRoute
             $router->get('/invite/save', [InviteController::class, 'save']);
             $router->get('/invite/fetch', [InviteController::class, 'fetch']);
             $router->get('/invite/details', [InviteController::class, 'details']);
+            // Authenticated Kivo visitor identity
+            $router->post('/support/token', [SupportController::class, 'token'])->middleware('throttle:12,1');
             // Private mailbox
             $router->get('/mailbox', [MailboxController::class, 'index']);
             $router->post('/mailbox/send', [MailboxController::class, 'send'])->middleware('throttle:5,1');
