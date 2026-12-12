@@ -2,6 +2,7 @@
 <html lang="en">
 
 <head>
+  <link rel="icon" type="image/png" href="/assets/126/logo.png?v={{ filemtime(public_path('assets/126/logo.png')) }}">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{{ $title }}</title>
@@ -11,7 +12,7 @@
       base_url: "/",
       title: "{{ $title }}",
       version: "{{ $version }}",
-      logo: "{{ $logo }}",
+      logo: "/assets/126/logo.png?v={{ filemtime(public_path('assets/126/logo.png')) }}",
       secure_path: "{{ $secure_path }}",
     };
   </script>

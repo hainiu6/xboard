@@ -53,15 +53,12 @@ html[data-surface=home] { scroll-behavior: smooth; }
   overflow-wrap: anywhere;
 }
 .hn-page .logo {
-  display: grid;
-  place-items: center;
+  display: block;
   flex: none;
   width: 37px;
   height: 37px;
-  border-radius: 10px;
-  background: linear-gradient(145deg, #3977fb, #1747c3);
+  object-fit: contain;
 }
-.hn-page .logo svg { width: 25px; height: 25px; }
 .hn-page .navlinks, .hn-page .navright { display: flex; align-items: center; font-size: 15px; font-weight: 620; }
 .hn-page .navlinks { gap: clamp(5px, 1vw, 14px); color: var(--home-muted); }
 .hn-page .navlinks a { padding: 8px 12px; border-radius: 8px; }
@@ -314,7 +311,6 @@ html[data-surface=home] { scroll-behavior: smooth; }
 }
 .hn-page .foot .brand { font-size: 16px; }
 .hn-page .foot .logo { width: 28px; height: 28px; border-radius: 8px; }
-.hn-page .foot .logo svg { width: 19px; height: 19px; }
 .hn-page .footlinks { display: flex; flex-wrap: wrap; gap: 8px 20px; color: var(--home-muted); font-size: 14px; }
 .hn-page .copyright { justify-self: end; color: var(--home-muted); font-size: 13px; }
 
@@ -356,7 +352,6 @@ html[data-surface=home] { scroll-behavior: smooth; }
 @media (max-width: 540px) {
   .hn-page .brand { gap: 6px; font-size: 16px; }
   .hn-page .nav .logo { width: 32px; height: 32px; }
-  .hn-page .nav .logo svg { width: 22px; height: 22px; }
   .hn-page .actions .btn { min-width: 135px; }
   .hn-page :is(.features, .steps) { grid-template-columns: minmax(0, 1fr); }
   .hn-page .feature {

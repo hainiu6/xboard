@@ -2,9 +2,6 @@
   <a class="skip-link" href="#hn-top">跳至主要内容</a>
   <svg xmlns="http://www.w3.org/2000/svg" class="icon-sheet" aria-hidden="true">
     <defs>
-      <symbol id="hn-mark" viewBox="0 0 32 32">
-        <path d="M6 18 17 5l-3 10h12L15 28l3-10z" fill="white" stroke="white" stroke-linejoin="round" stroke-width="1.5"/>
-      </symbol>
       <symbol id="hn-arrow" viewBox="0 0 24 24">
         <path d="M4 12h15m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
       </symbol>
@@ -28,7 +25,7 @@
   <header class="home-header">
     <nav class="nav hn-container" aria-label="主导航">
       <a class="brand" href="/" aria-label="{{ $title }} 首页">
-        <span class="logo"><svg aria-hidden="true"><use href="#hn-mark"/></svg></span>{{ $title }}
+        <img class="logo" src="{{ $brandIcon }}" width="37" height="37" alt="" />{{ $title }}
       </a>
       <div class="navlinks" id="hn-navlinks">
         <a href="#hn-features">线路优势</a>
@@ -186,7 +183,7 @@
   <footer class="footer">
     <div class="foot hn-container">
       <a class="brand" href="/" aria-label="{{ $title }} 首页">
-        <span class="logo"><svg aria-hidden="true"><use href="#hn-mark"/></svg></span>{{ $title }}
+        <img class="logo" src="{{ $brandIcon }}" width="37" height="37" alt="" />{{ $title }}
       </a>
       <div class="footlinks">
         @if (!empty($homeLinks['terms']))

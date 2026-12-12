@@ -5,7 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="description" content="{{ $description }}" />
   <meta name="theme-color" content="#234cd5" />
-  <link rel="icon" type="image/svg+xml" href="/assets/126/logo.svg" />
+  @php($brandIcon = '/assets/126/logo.png?v=' . filemtime(public_path('assets/126/logo.png')))
+  <link rel="icon" type="image/png" href="{{ $brandIcon }}" />
+  <link rel="apple-touch-icon" href="{{ $brandIcon }}" />
   <title>{{ $title }}</title>
   <script>
     window.routerBase = "/";
@@ -21,7 +23,7 @@
       background_url: @json($theme_config['background_url'] ?? ''),
       description: @json($description),
       i18n: ['zh-CN', 'en-US', 'ja-JP', 'vi-VN', 'ko-KR', 'zh-TW', 'fa-IR'],
-      logo: @json($logo ?: "/assets/126/logo.svg")
+      logo: @json($brandIcon)
     };
     // Decide before first paint. Existing hash routes and invitation links stay intact.
     (function () {
@@ -40,7 +42,7 @@
     @include('theme::Xboard.home')
   </div>
   <div id="portal-chrome">
-    <a class="portal-brand" href="/" aria-label="返回首页"><img class="brand-logo" src="/assets/126/logo.svg" width="40" height="40" alt="" />{{ $title }}</a>
+    <a class="portal-brand" href="/" aria-label="返回首页"><img class="brand-logo" src="{{ $brandIcon }}" width="40" height="40" alt="" />{{ $title }}</a>
     <a class="portal-back" href="/">返回首页 <span aria-hidden="true">↗</span></a>
   </div>
   <div id="portal-stage">
