@@ -39,7 +39,7 @@ class NodeSyncService
      */
     public static function notifyUsersUpdatedByGroup(int $groupId): void
     {
-        $servers = Server::whereJsonContains('group_ids', (string) $groupId)
+        $servers = Server::whereNull('assigned_user_id')->whereJsonContains('group_ids', (string) $groupId)
             ->get();
 
         foreach ($servers as $server) {
@@ -56,15 +56,14 @@ class NodeSyncService
      */
     public static function notifyUserChanged(User $user): void
     {
-        if (!$user->group_id)
-            return;
-
-        $servers = Server::whereJsonContains('group_ids', (string) $user->group_id)->get();
+        $servers = Server::accessibleTo($user)->get();
         foreach ($servers as $server) {
-            if (!self::isNodeOnline($server->id))
+            if (($server->assigned_user_id === null && !$user->group_id) || !self::isNodeOnline($server->id))
                 continue;
 
-            if ($user->isAvailable()) {
+            if ($server->assigned_user_id !== null) {
+                self::push($server->id, 'sync.users', ['users' => ServerService::getAvailableUsers($server)->toArray()]);
+            } elseif ($user->isAvailable()) {
                 self::push($server->id, 'sync.user.delta', [
                     'action' => 'add',
                     'users' => [
@@ -90,7 +89,7 @@ class NodeSyncService
      */
     public static function notifyUserRemovedFromGroup(int $userId, int $groupId): void
     {
-        $servers = Server::whereJsonContains('group_ids', (string) $groupId)
+        $servers = Server::whereNull('assigned_user_id')->whereJsonContains('group_ids', (string) $groupId)
             ->get();
 
         foreach ($servers as $server) {
@@ -101,6 +100,15 @@ class NodeSyncService
                 'action' => 'remove',
                 'users' => [['id' => $userId]],
             ]);
+        }
+    }
+
+    public static function notifyAssignedUserDeleted(int $userId): void
+    {
+        foreach (Server::where('assigned_user_id', $userId)->pluck('id') as $nodeId) {
+            if (self::isNodeOnline($nodeId)) {
+                self::push($nodeId, 'sync.users', ['users' => []]);
+            }
         }
     }
 

@@ -7,8 +7,10 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ServerSave;
 use App\Models\Server;
 use App\Models\ServerGroup;
+use App\Models\User;
 use App\Services\ServerService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
@@ -16,9 +18,11 @@ class ManageController extends Controller
 {
     public function getNodes(Request $request)
     {
-        $servers = ServerService::getAllServers()->map(function ($item) {
+        $servers = ServerService::getAllServers()->load('assignedUser:id,email')->map(function (Server $item) {
             $item['groups'] = ServerGroup::whereIn('id', $item['group_ids'] ?? [])->get(['name', 'id']);
             $item['parent'] = $item->parent;
+            $item['assigned_email'] = $item->assignedUser?->email;
+            $item->unsetRelation('assignedUser')->makeVisible('assigned_user_id');
             return $item;
         });
         return $this->success($servers);
@@ -52,26 +56,41 @@ class ManageController extends Controller
     public function save(ServerSave $request)
     {
         $params = $request->validated();
-        if ($request->input('id')) {
-            $server = Server::find($request->input('id'));
-            if (!$server) {
-                return $this->fail([400202, '服务器不存在']);
+        $id = $request->validate(['id' => 'nullable|integer|min:1'])['id'] ?? null;
+        $server = $id ? Server::find($id) : null;
+        if ($id && !$server) {
+            return $this->fail([400202, '服务器不存在']);
+        }
+
+        $email = Arr::pull($params, 'assigned_email');
+        if ($email !== null) {
+            if ($server && $server->assigned_user_id === null) {
+                return $this->fail([422, '请在定制节点模块新建节点']);
             }
-            try {
-                $server->update($params);
-                return $this->success(true);
-            } catch (\Exception $e) {
-                Log::error($e);
-                return $this->fail([500, '保存失败']);
+            $ownerId = User::where('email', $email)->value('id');
+            if ($ownerId === null) {
+                return $this->fail([422, '找不到该邮箱对应的用户']);
             }
+            $params['assigned_user_id'] = $ownerId;
+        }
+
+        if ($email !== null || $server?->assigned_user_id !== null) {
+            $params['group_ids'] = [];
+            $params['parent_id'] = null;
+        } elseif (!empty($params['parent_id']) && Server::whereKey($params['parent_id'])->whereNotNull('assigned_user_id')->exists()) {
+            return $this->fail([422, '定制节点不能作为普通节点的父节点']);
         }
 
         try {
-            Server::create($params);
+            if ($server) {
+                $server->update($params);
+            } else {
+                Server::create($params);
+            }
             return $this->success(true);
         } catch (\Exception $e) {
             Log::error($e);
-            return $this->fail([500, '创建失败']);
+            return $this->fail([500, $server ? '保存失败' : '创建失败']);
         }
     }
 
@@ -145,10 +164,7 @@ class ManageController extends Controller
         }
 
         try {
-            $deleted = Server::whereIn('id', $ids)->delete();
-            if ($deleted === false) {
-                return $this->fail([500, '批量删除失败']);
-            }
+            DB::transaction(fn () => Server::destroy($ids));
             return $this->success(true);
         } catch (\Exception $e) {
             Log::error($e);

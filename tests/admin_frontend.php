@@ -18,6 +18,7 @@ $files->copy($sourceRoot . '/public/assets/126/admin-notice.js', $root . '/publi
 $files->copy($sourceRoot . '/public/assets/126/admin-supplement.js', $root . '/public/assets/126/admin-supplement.js');
 $files->copy($sourceRoot . '/public/assets/126/admin-mailbox.js', $root . '/public/assets/126/admin-mailbox.js');
 $files->copy($sourceRoot . '/resources/ui/admin-notice-bridge.json', $root . '/resources/ui/admin-notice-bridge.json');
+$files->copy($sourceRoot . '/resources/ui/admin-dedicated-node-bridge.json', $root . '/resources/ui/admin-dedicated-node-bridge.json');
 $app = new Application($root);
 try {
     $original = hash_file('sha256', public_path('assets/admin/' . $entry));
@@ -28,6 +29,9 @@ try {
         if (!str_contains($compiled, $required)) throw new RuntimeException('Missing admin integration: ' . $required);
     }
     if (str_contains($compiled, 'import.meta.url')) throw new RuntimeException('Worker asset base was not preserved.');
+    foreach (['path:"custom",lazy:', 'href:"/server/custom"', 'name:"assigned_email"', 'assigned_email:email.trim()'] as $required) {
+        if (!str_contains($compiled, $required)) throw new RuntimeException('Missing dedicated node integration: ' . $required);
+    }
     if (substr_count($compiled, 'Mf.set(Af,e,31536000)') !== 1 || str_contains($compiled, 'Mf.set(Af,e,259200)')) {
         throw new RuntimeException('Admin login must store the token for 365 days.');
     }

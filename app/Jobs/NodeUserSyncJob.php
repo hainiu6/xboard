@@ -37,6 +37,7 @@ class NodeUserSyncJob implements ShouldQueue
                 NodeSyncService::notifyUserChanged($user);
             }
         } elseif ($this->action === 'deleted') {
+            NodeSyncService::notifyAssignedUserDeleted($this->userId);
             if ($this->oldGroupId) {
                 NodeSyncService::notifyUserRemovedFromGroup($this->userId, $this->oldGroupId);
             }

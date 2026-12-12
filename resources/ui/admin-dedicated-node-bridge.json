@@ -1,0 +1,102 @@
+[
+  [
+    "id:\"node-manage\",title:\"nav:nodeManagement\",label:\"\",href:\"/server/manage\",icon:Q.jsx(ff,{size:18})}",
+    "id:\"node-manage\",title:\"nav:nodeManagement\",label:\"\",href:\"/server/manage\",icon:Q.jsx(ff,{size:18})},{id:\"dedicated-nodes\",rawTitle:\"定制节点\",label:\"\",href:\"/server/custom\",icon:Q.jsx(ff,{size:18})}"
+  ],
+  [
+    "path:\"server\",errorElement:Q.jsx(Df,{}),children:[{path:\"manage\"",
+    "path:\"server\",errorElement:Q.jsx(Df,{}),children:[{path:\"custom\",lazy:async()=>({Component:()=>Q.jsx(J5t.default,{dedicated:true})})},{path:\"manage\""
+  ],
+  [
+    "const J5t=Object.freeze(Object.defineProperty({__proto__:null,default:function(){",
+    "const J5t=Object.freeze(Object.defineProperty({__proto__:null,default:function({dedicated=false}={}){"
+  ],
+  [
+    "children:e(\"manage.title\")}),Q.jsx(\"p\",{className:\"text-muted-foreground mt-2\",children:e(\"manage.description\")})]})}),Q.jsx(\"div\",{className:\"-mx-4 flex-1 overflow-auto px-4 py-1 lg:flex-row lg:space-x-12 lg:space-y-0\",children:Q.jsx(X5t,{})",
+    "children:dedicated?\"定制节点\":e(\"manage.title\")}),Q.jsx(\"p\",{className:\"text-muted-foreground mt-2\",children:dedicated?\"按用户邮箱分配节点。订阅有效时，指定用户更新订阅即可看到。\":e(\"manage.description\")})]})}),Q.jsx(\"div\",{className:\"-mx-4 flex-1 overflow-auto px-4 py-1 lg:flex-row lg:space-x-12 lg:space-y-0\",children:Q.jsx(X5t,{dedicated})"
+  ],
+  [
+    "function X5t(){",
+    "function X5t({dedicated}){"
+  ],
+  [
+    "!g&&Array.isArray(x)&&v(x)},[x,g]",
+    "!g&&Array.isArray(x)&&v(x.filter(node=>dedicated?node.assigned_user_id!=null:node.assigned_user_id==null||t.has(\"machine_id\")))},[x,g,t,dedicated]"
+  ],
+  [
+    "columns:Z5t(w,e,b)",
+    "columns:Z5t(w,e,b,dedicated)"
+  ],
+  [
+    "Q.jsx(Y5t,{refetch:w,children:",
+    "Q.jsx(Y5t,{refetch:w,dedicated,children:"
+  ],
+  [
+    "function Y5t({children:e,refetch:t})",
+    "function Y5t({children:e,refetch:t,dedicated})"
+  ],
+  [
+    "newNodePreset:l,setNewNodePreset:c,openNewNode:d,refetch:t",
+    "newNodePreset:l,setNewNodePreset:c,openNewNode:d,refetch:t,dedicatedMode:dedicated"
+  ],
+  [
+    "newNodePreset:d,openNewNode:u,refetch:h",
+    "newNodePreset:d,openNewNode:u,refetch:h,dedicatedMode"
+  ],
+  [
+    "x.reset({...i,...o,transfer_enable_gb:n,protocol_settings:e})",
+    "x.reset({...i,...o,assigned_email:o.assigned_email??\"\",transfer_enable_gb:n,protocol_settings:e})"
+  ],
+  [
+    "x.reset({...i,machine_id:d?.machine_id??null,enabled:d?.enabled??null})",
+    "x.reset({...i,assigned_email:\"\",show:dedicatedMode?true:i.show,machine_id:d?.machine_id??null,enabled:d?.enabled??null})"
+  ],
+  [
+    "[o,x,i,c,d]);const k=H.useMemo(()=>_?.filter(e=>(0===e.parent_id||null===e.parent_id)",
+    "[o,x,i,c,d,dedicatedMode]);const privateNode=dedicatedMode||Boolean(o?.assigned_user_id),k=H.useMemo(()=>_?.filter(e=>!e.assigned_user_id&&(0===e.parent_id||null===e.parent_id)"
+  ],
+  [
+    "children:e(\"form.add_node\")",
+    "children:dedicatedMode?\"新增定制节点\":e(\"form.add_node\")"
+  ],
+  [
+    "children:e(o?\"form.edit_node\":\"form.new_node\")",
+    "children:privateNode?(o?\"编辑定制节点\":\"新增定制节点\"):e(o?\"form.edit_node\":\"form.new_node\")"
+  ],
+  [
+    "Q.jsxs(\"div\",{className:\"space-y-4\",children:[Q.jsxs(\"div\",{className:\"flex gap-4\",children:[Q.jsx($y,{control:x.control,name:\"name\",render:",
+    "Q.jsxs(\"div\",{className:\"space-y-4\",children:[privateNode?Q.jsx($y,{control:x.control,name:\"assigned_email\",render:({field})=>Q.jsxs(Gy,{children:[Q.jsx(Zy,{className:\"text-sm font-medium\",children:\"用户账号邮箱\"}),Q.jsx(Yy,{children:Q.jsx(u8e,{...field,value:field.value??\"\",type:\"email\",required:true,autoComplete:\"off\",placeholder:\"输入用户注册时的邮箱\"})}),Q.jsx(\"p\",{className:\"text-xs text-muted-foreground\",children:\"节点仅发给这个账号，可在此修改分配。\"}),Q.jsx(Qy,{})]})}):null,Q.jsxs(\"div\",{className:\"flex gap-4\",children:[Q.jsx($y,{control:x.control,name:\"name\",render:"
+  ],
+  [
+    "Q.jsx($y,{control:x.control,name:\"group_ids\"",
+    "privateNode?null:Q.jsx($y,{control:x.control,name:\"group_ids\""
+  ],
+  [
+    "Q.jsx($y,{control:x.control,name:\"parent_id\",render:",
+    "privateNode?null:Q.jsx($y,{control:x.control,name:\"parent_id\",render:"
+  ],
+  [
+    "{transfer_enable_gb:r,...s}=t;(await qL({...s,type:l,transfer_enable:i})).data",
+    "{transfer_enable_gb:r,assigned_email:email,...s}=t;if(privateNode&&!email?.trim())return void gE.error(\"请输入用户账号邮箱\");(await qL({...s,...(privateNode?{assigned_email:email.trim()}:{}),type:l,transfer_enable:i})).data"
+  ],
+  [
+    "const Z5t=(e,t,n)=>",
+    "const Z5t=(e,t,n,dedicated)=>"
+  ],
+  [
+    "title:t(\"columns.groups.title\"),tooltip:t(\"columns.groups.tooltip\")",
+    "title:dedicated?\"分配账号\":t(\"columns.groups.title\"),tooltip:dedicated?undefined:t(\"columns.groups.tooltip\")"
+  ],
+  [
+    "const n=e.original.groups||[];return",
+    "if(e.original.assigned_user_id)return Q.jsx(\"span\",{className:\"break-all text-sm font-medium\",children:e.original.assigned_email??\"账号已删除\"});const n=e.original.groups||[];return"
+  ],
+  [
+    "function x5t({table:e,refetch:t,saveOrder:n,isSortMode:i,groups:r,machines:s}){const o=",
+    "function x5t({table:e,refetch:t,saveOrder:n,isSortMode:i,groups:r,machines:s}){const{dedicatedMode}=u4t();const o="
+  ],
+  [
+    "e.getColumn(\"group_ids\")&&Q.jsx(b5t",
+    "!dedicatedMode&&e.getColumn(\"group_ids\")&&Q.jsx(b5t"
+  ]
+]

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Cache;
@@ -21,6 +22,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  * @property string|int $port 端口
  * @property int|null $server_port 服务器端口
  * @property array|null $group_ids 分组IDs
+ * @property int|null $assigned_user_id 定制节点所属用户
  * @property array|null $route_ids 路由IDs
  * @property array|null $tags 标签
  * @property boolean $show 是否显示
@@ -113,8 +115,10 @@ class Server extends Model
     protected $table = 'v2_server';
 
     protected $guarded = ['id'];
+    protected $hidden = ['assigned_user_id', 'assignedUser'];
     protected $casts = [
         'group_ids' => 'array',
+        'assigned_user_id' => 'integer',
         'route_ids' => 'array',
         'tags' => 'array',
         'protocol_settings' => 'array',
@@ -415,6 +419,20 @@ class Server extends Model
     public function parent(): BelongsTo
     {
         return $this->belongsTo(self::class, 'parent_id', 'id');
+    }
+
+    public function assignedUser(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'assigned_user_id');
+    }
+
+    public function scopeAccessibleTo(Builder $query, User $user): Builder
+    {
+        return $query->where(function (Builder $scope) use ($user) {
+            $scope->where('assigned_user_id', $user->id)
+                ->orWhere(fn (Builder $public) => $public->whereNull('assigned_user_id')
+                    ->whereJsonContains('group_ids', (string) $user->group_id));
+        });
     }
 
     public function stats(): HasMany

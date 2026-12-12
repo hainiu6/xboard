@@ -54,7 +54,7 @@ class ServerService
      */
     public static function getAvailableServers(User $user): array
     {
-        $servers = Server::whereJsonContains('group_ids', (string) $user->group_id)
+        $servers = Server::accessibleTo($user)
             ->where('show', true)
             ->where(function ($query) {
                 $query->whereNull('transfer_enable')
@@ -83,18 +83,20 @@ class ServerService
     }
 
     /**
-     * 根据权限组获取可用的用户列表
-     * @param array $groupIds
+     * 获取节点可用的用户列表
      * @return Collection
      */
     public static function getAvailableUsers(Server $node)
     {
         $groupIds = $node->group_ids ?? [];
-        if (empty($groupIds)) {
+        $ownerId = $node->assigned_user_id;
+        if ($ownerId === null && empty($groupIds)) {
             return collect();
         }
         $users = User::toBase()
-            ->whereIn('group_id', $groupIds)
+            ->when($ownerId !== null,
+                fn ($query) => $query->where('id', $ownerId),
+                fn ($query) => $query->whereIn('group_id', $groupIds))
             ->whereRaw('u + d < transfer_enable')
             ->where(function ($query) {
                 $query->where('expired_at', '>=', time())
@@ -108,7 +110,11 @@ class ServerService
                 'device_limit'
             ])
             ->get();
-        return HookManager::filter('server.users.get', $users, $node);
+        if ($ownerId !== null && $users->isEmpty()) {
+            return $users;
+        }
+        $users = HookManager::filter('server.users.get', $users, $node);
+        return $ownerId === null ? $users : collect($users)->where('id', $ownerId)->values();
     }
 
     // 获取路由规则

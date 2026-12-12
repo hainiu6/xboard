@@ -16,7 +16,7 @@ class ServerObserver
 
     public function updated(Server $server): void
     {
-        if ($server->wasChanged('group_ids')) {
+        if ($server->wasChanged(['group_ids', 'assigned_user_id'])) {
             NodeSyncService::notifyFullSync($server->id);
         } elseif ($server->wasChanged([
             'server_port',
@@ -40,6 +40,9 @@ class ServerObserver
 
     public function deleted(Server $server): void
     {
+        if ($server->assigned_user_id !== null && NodeSyncService::isNodeOnline($server->id)) {
+            NodeSyncService::push($server->id, 'sync.users', ['users' => []]);
+        }
         $this->notifyMachineChange(null, $server->getOriginal('machine_id') ?: $server->machine_id);
     }
 

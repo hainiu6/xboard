@@ -11,15 +11,17 @@ class AdminFrontendService
     {
         $sourcePath = public_path('assets/admin/' . $entry);
         $patchPath = resource_path('ui/admin-notice-bridge.json');
+        $dedicatedNodePatch = resource_path('ui/admin-dedicated-node-bridge.json');
         $fieldPath = public_path('assets/126/admin-notice.js');
         $supplementPath = public_path('assets/126/admin-supplement.js');
         $mailboxPath = public_path('assets/126/admin-mailbox.js');
-        if (!is_file($mailboxPath) || !is_file($sourcePath) || !is_file($patchPath) || !is_file($fieldPath) || !is_file($supplementPath)) {
-            throw new RuntimeException('公告管理前端文件不完整，请重新更新代码。');
+        if (!is_file($mailboxPath) || !is_file($sourcePath) || !is_file($patchPath) || !is_file($fieldPath) || !is_file($supplementPath) || !is_file($dedicatedNodePatch)) {
+            throw new RuntimeException('后台前端文件不完整，请重新更新代码。');
         }
         $key = substr(hash('sha256', hash_file('sha256', $sourcePath)
             . hash_file('sha256', $patchPath) . hash_file('sha256', $fieldPath)
             . hash_file('sha256', $supplementPath) . hash_file('sha256', $mailboxPath)
+            . hash_file('sha256', $dedicatedNodePatch)
             . hash_file('sha256', __FILE__)), 0, 20);
         $url = '/theme/126-admin/admin-app.' . $key . '.js';
         $target = public_path(ltrim($url, '/'));
@@ -79,6 +81,12 @@ class AdminFrontendService
         $source = str_replace('import.meta.url', 'new URL(' . $originalUrl . ',window.location.origin).href', $source);
         $fieldVersion = substr(hash_file('sha256', $fieldPath), 0, 12);
         $source = 'import{noticePageField as renderNoticePages}from"/assets/126/admin-notice.js?v=' . $fieldVersion . '";' . $source;
+        foreach (json_decode(file_get_contents($dedicatedNodePatch), true, 512, JSON_THROW_ON_ERROR) as [$old, $new]) {
+            if (substr_count($source, $old) !== 1) {
+                throw new RuntimeException('后台节点管理已变化，请检查定制节点前端桥接。');
+            }
+            $source = str_replace($old, $new, $source);
+        }
 
         $directory = dirname($target);
         if (!is_dir($directory) && !mkdir($directory, 0755, true) && !is_dir($directory)) {
