@@ -73,7 +73,8 @@ def provision(database: Path, output: Path, group: str):
             os.fchmod(file.fileno(), 0o640)
         os.replace(name, output)
     finally:
-        Path(name).unlink(missing_ok=True)
+        if os.path.exists(name):
+            os.unlink(name)
     print("Kivo desktop site and XBoard credentials configured.")
 
 if __name__ == "__main__":
