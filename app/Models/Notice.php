@@ -19,6 +19,7 @@ class Notice extends Model
         'updated_at' => 'timestamp',
         'tags' => 'array',
         'show' => 'boolean',
+        'popup' => 'boolean',
         'display_pages' => 'array',
     ];
 

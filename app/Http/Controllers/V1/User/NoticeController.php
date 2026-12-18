@@ -8,6 +8,14 @@ use Illuminate\Http\Request;
 
 class NoticeController extends Controller
 {
+    public function popups()
+    {
+        $notices = Notice::where('show', true)->where('popup', true)
+            ->orderBy('sort')->orderByDesc('id')->get(['id', 'title', 'content']);
+
+        return response(['data' => $notices], 200, ['Cache-Control' => 'no-store']);
+    }
+
     public function fetch(Request $request)
     {
         $request->validate(['page' => 'nullable|string|in:' . implode(',', Notice::DISPLAY_PAGES)]);

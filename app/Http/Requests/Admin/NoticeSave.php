@@ -15,6 +15,7 @@ class NoticeSave extends FormRequest
     {
         return [
             'title' => 'required',
+            'popup' => 'sometimes|boolean',
             'content' => 'required',
             'img_url' => 'nullable|url',
             'tags' => 'nullable|array',

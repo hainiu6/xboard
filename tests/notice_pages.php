@@ -68,3 +68,17 @@ foreach ([['admin'], ['plan', 'plan'], 'plan'] as $selection) {
     check($validator->make(['title' => '测试', 'content' => '内容', 'display_pages' => $selection], $rules)->fails(), 'Invalid selection accepted.');
 }
 echo "Notice migration, visibility, first-item ordering and page validation passed.\n";
+
+$popupMigration = require dirname(__DIR__) . '/database/migrations/2026_12_13_120000_add_popup_to_v2_notice.php';
+$popupMigration->up();
+$popups = fn () => json_decode((new NoticeController())->popups()->getContent(), true)['data'];
+check($popups() === [], 'Old notices must not be published.');
+$a = Notice::create(['title' => '网站和客户端', 'content' => '公开', 'popup' => true, 'show' => true, 'sort' => 2, 'display_pages' => []]);
+$b = Notice::create(['title' => '测试', 'content' => '第二条', 'popup' => true, 'show' => false, 'sort' => 1]);
+check(array_column($popups(), 'id') === [$a->id], 'Disabled notice leaked.');
+$b->update(['show' => true]);
+check(array_column($popups(), 'id') === [$b->id, $a->id], 'Incorrect order.');
+$a->update(['popup' => false]);
+check(array_column($popups(), 'id') === [$b->id], 'Disabled popup still visible.');
+check($validator->make(['title'=>'a', 'content'=>'b', 'popup'=>'bad'], $rules)->fails(), 'Invalid popup flag.');
+echo "Popup visibility, ordering and validation passed.\n";
